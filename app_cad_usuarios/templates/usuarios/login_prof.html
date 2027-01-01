@@ -1,0 +1,236 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/png" href="{% static 'img/chapeu-de-graduacao.png' %}">
+    <title>Login Universidade Fantasy</title>
+
+
+    <style>
+      @import url(https://fonts.googleapis.com/css);
+        *{
+        margin: 0;
+        padding: 0;  
+        font-family: 'poppins',sans-serif;
+        }
+        section{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100%;
+        }
+        .img1{
+            background-repeat: no-repeat;
+            background-position: left center 30px;
+            position: absolute;
+            top: -5%;
+            left: 5%;
+            margin: -10px;
+
+        }    
+
+
+        .form-box{
+        position:relative;
+        width: 300px;
+        height: 350px;
+        background: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        left: center; /* posição horizontal*/
+        }
+        h2{
+        font-size: 3em;
+        color: rgb(255, 255, 255);
+        text-align: center;
+        }
+        .inputbox{
+        position: relative;
+        margin: 30px 0;
+        width: 310px;
+        border-bottom: 2px solid rgb(255, 255, 255);
+        text-align: center;
+        }
+        .inputbox label{
+        position: absolute;
+        top: 50%;
+        margin: -15px;
+        left: -5px;
+        transform: translateY(-50%);
+        color: rgb(255, 255, 255);
+        font-size: 12;
+        pointer-events: none;
+        transition: .5s;
+        font-weight: bold;
+        }
+        .inputbox:focus ~ label,
+        .inputbox:valid ~ :label{
+        top: -5px;
+        }
+        .inputbox input {
+            width: 100%;
+            height: 50px;
+            margin: -10px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 12;
+            font-weight: bold;
+            padding: 35px 0 5px;
+            color: rgb(255, 255, 255);
+
+        }
+        .inputbox ion-icon{
+        position: absolute;
+        right: 8px;
+        color: rgb(255, 255, 255);
+        font-size: 1.2em;
+        top: 20px;
+        }
+        .forget{
+        margin: -15px 0 15px;
+        font-size: .8em;
+        color: rgb(255, 255, 255);
+        display: flex;
+        justify-content: center;
+        }
+        .forget label input{
+        margin-right: 3px;
+        }
+        .forget label a{
+        color: rgb(255, 255, 255);
+        text-decoration: none;
+        }
+        .forget label a:houver{
+        text-decoration: underline;
+        }
+        button{
+        width: 100%;
+        height: 40px;
+        border-radius: 40px;
+        background: transparent;
+        color: #fff;
+        border-color: rgb(255, 255, 255);
+        outline: none;
+        cursor: pointer;
+        font-size: lem;
+        font-weight: 600;
+
+            border: 3px solid rgb(255, 255, 255);
+            border-radius: 15px;
+            padding: 2px;
+        }
+        button:hover{ 
+            background-color: rgb(60, 106, 165); /* cor que o botão assume quando o mouse está sobre ele */   
+        }
+        .register{
+        font-size: .9em;
+        color: rgb(255, 255, 255);
+        text-align: center;
+        margin: 25px 0 10px;
+        }
+        .register p a{
+        text-decoration: none;
+        color: rgb(255, 255, 255);
+        font-weight: 600;
+        }
+        .register p a:houver{
+        text-decoration: underline;
+        }
+        .contacts-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 10px;
+        background-color: #09386e7e;
+        color: #fff;
+        text-align: center;
+        }
+
+        .contacts-item {
+        display: inline-block;
+        margin: 10px;
+        font-size: 16px;
+        color: #fff;
+        font-family: 'poppins',sans-serif;
+        }
+
+        .contacts-icon {
+        font-size: 20px;
+        margin-right: 10px;
+        }
+        a {
+        text-decoration: underline;
+        color: rgb(31, 124, 230);
+        }
+
+        body {
+        
+        background-image: url('{% static "img/PROFESSOR.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        }
+    </style>
+
+</head>
+<body>
+    <section>
+        <div class="img1">
+            <img height="450" width="500" src="{% static 'img/Logo_test2.png' %}" >
+        </div>
+        <div class="form-box">
+            <div class="form-value">
+                <form action="{% url 'logar_prof' %}" method="post">
+                    {% csrf_token %}
+                    <h2>Acesso Professor</h2>
+                    {% if error %}
+                        
+                        <script>
+                            // Alerta de credenciais inválidas
+                            alert("Credenciais inválidas. Por favor, tente novamente.");
+                        </script>
+                    {% endif %}
+                    <div class="inputbox">
+                        <ion-icon name="email-outline"></ion-icon>
+                        <input type="email" name="email_user" required>
+                        <label for="">Email</label>
+                    </div>
+                    <div class="inputbox">
+                        <ion-icon name="lock-closed-outline"></ion-icon>
+                        <input type="password" name="senha_user" required>
+                        <label for="">Senha</label>
+                    </div>
+                    <div class="forget">
+                        <label for=""><input type="checkbox"> Lembrar-me login<a href="#"> e senha</a></label>
+                    </div>
+                    <button type="submit">ENTRAR</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="contacts-bar">
+            <a href="{% url 'home' %}" class="contacts-item">
+              <i class="fa fa-envelope"></i>
+              Contato
+            </a>
+            <a href="{% url 'home'  %}" class="contacts-item">
+              <i class="fa fa-phone"></i>
+              Telefone
+            </a>
+            <a  href="{% url 'home' %}"  class="contacts-item">
+              <i class="fa fa-link"></i>
+              Site
+            </a>
+          </div>
+    </section>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>l

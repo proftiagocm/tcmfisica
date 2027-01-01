@@ -1,0 +1,501 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontro 5 - Estudo Analítico dos Espelhos Esféricos</title>
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Estilos base consistentes com encontro4.html */
+        .resposta-correta { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .resposta-incorreta { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .alternativas li.desabilitado { pointer-events: none; opacity: 0.8; }
+        :root { --primary-color: #FED001; --dark-blue: rgb(49, 97, 169); --bg-light: #fafafa; }
+        html { font: 400 62.5% 'Inter', sans-serif; scroll-behavior: smooth; }
+        body { background-color: var(--bg-light); color: #333; margin: 0; line-height: 1.6; }
+        p, li, span, label, td, th { font-size: 1.8rem; color: #333; }
+        strong, b { font-weight: 700; color: #1a1a1a; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 4rem 2rem; }
+        .header { background-color: var(--dark-blue); color: white; padding: 3rem 2rem; text-align: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .header h1 { font-size: 3.6rem; margin: 0; letter-spacing: -0.5px; color: white; }
+        .header p { font-size: 2rem; color: #e0e7ff; margin-top: 1rem; }
+        .card-panel { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); padding: 4rem; margin-top: 2rem; border: 1px solid #e2e8f0; }
+        h2 { font-size: 2.8rem; margin-top: 4rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; }
+        h3 { font-size: 2.4rem; color: #1a1a1a; margin-top: 4rem; margin-bottom: 1.5rem; }
+        h4 { font-size: 2rem; color: #1a1a1a; margin-top: 3rem; margin-bottom: 1rem; }
+        .info-box { background-color: #eef4fc; border-left: 4px solid var(--dark-blue); padding: 1.5rem; margin: 2rem 0; font-size: 1.6rem; }
+        .info-box p { margin: 0; font-size: 1.7rem; }
+        .info-box ul { margin-top: 1.5rem; margin-bottom: 0; }
+        .bloqueado { background-color: #f8d7da; color: #721c24; padding: 2rem; border-radius: 8px; font-size: 1.8rem; font-weight: 600; border: 1px solid #f5c6cb; margin-bottom: 2.5rem; display: flex; align-items: center; gap: 1rem; }
+        form { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+        textarea { width: 100%; min-height: 150px; font-size: 1.8rem; padding: 1.5rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical; box-sizing: border-box; }
+        textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(254, 208, 1, 0.3); }
+        .btn { background-color: var(--primary-color); color: #1a1a1a; font-size: 1.8rem; font-weight: 700; padding: 1.5rem 3rem; border: none; border-radius: 4px; cursor: pointer; transition: all 0.3s ease; align-self: flex-start; text-transform: uppercase; }
+        .btn:hover { background-color: #e5bb00; transform: translateY(-2px); }
+        .hidden { display: none !important; }
+        .figure-container { margin: 4rem 0; text-align: center; background-color: white; padding: 2rem; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1); }
+        .figure-container img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0 auto; }
+        .figure-caption { font-size: 1.5rem; color: #64748b; font-style: italic; margin-top: 1.5rem; line-height: 1.4; }
+        .content-list { padding-left: 2.5rem; }
+        .content-list li { margin-bottom: 1.5rem; }
+        .exercise-box { background-color: #e0f2fe; border-left: 5px solid #0284c7; padding: 3.5rem; margin: 5rem 0; border-radius: 4px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .exercise-box h3 { margin-top: 0; color: #0369a1; font-size: 2.4rem; }
+        .alternativas { list-style-type: none; padding: 0; margin-top: 3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+        .alternativas li { background-color: #ffffff; padding: 2rem; border: 1px solid #bae6fd; border-radius: 4px; cursor: pointer; font-size: 1.8rem; font-weight: 600; color: #333; transition: all 0.2s ease-in-out; }
+        .alternativas li:hover { background-color: #f0f9ff; border-color: #7dd3fc; transform: translateX(8px); }
+        .solution-box { display: none; background-color: #f8fafc; border: 1px dashed #94a3b8; padding: 3rem; margin-top: 3rem; border-radius: 4px; }
+        .solution-box.visible { display: block; animation: fadeIn 0.6s ease-out; }
+        .math-box { background: white; padding: 2rem; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center; font-size: 2.2rem; margin: 2.5rem 0; box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02); overflow-x: auto; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .styled-table { width: 100%; border-collapse: collapse; margin: 3rem 0; font-size: 1.8rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        .styled-table thead tr { background-color: var(--dark-blue); color: white; text-align: left; }
+        .styled-table th, .styled-table td { padding: 1.5rem; border-bottom: 1px solid #e2e8f0; }
+        .styled-table tbody tr { background-color: white; }
+        .styled-table tbody tr:nth-of-type(even) { background-color: #f8fafc; }
+        
+        .animacao-box { background-color: white; padding: 3rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin: 5rem 0; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; }
+        .animacao-title { font-weight: 700; font-size: 2.2rem; margin-bottom: 2rem; color: var(--dark-blue); text-align: center; width: 100%; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; }
+        canvas { border: 1px solid #cbd5e1; background-color: #f1f5f9; width: 100%; max-width: 800px; height: 400px; border-radius: 4px; }
+        .controls-panel { margin-top: 3rem; padding: 2rem; background-color: #eef4fc; border: 1px solid #bae6fd; border-radius: 4px; width: 100%; max-width: 800px; box-sizing: border-box; }
+        .control-group { display: flex; align-items: center; justify-content: space-between; gap: 2rem; font-size: 1.8rem; margin-bottom: 1.5rem; }
+        .control-group:last-child { margin-bottom: 0; }
+        input[type=range] { flex-grow: 1; cursor: pointer; height: 8px; border-radius: 4px; background: #cbd5e1; outline: none; -webkit-appearance: none; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--dark-blue); cursor: pointer; border: 2px solid white; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+        .value-display { font-weight: 700; color: var(--dark-blue); min-width: 80px; text-align: right; background: white; padding: 0.5rem 1rem; border-radius: 4px; border: 1px solid #cbd5e1; }
+        
+        .live-math-panel { display: flex; gap: 2rem; justify-content: space-between; width: 100%; max-width: 800px; margin-top: 2rem; }
+        .live-math-item { flex: 1; background: white; padding: 1.5rem; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center; font-size: 1.8rem; }
+        .dynamic-value { color: #0284c7; font-weight: 700; font-size: 2.2rem; display: block; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Encontro 5: Estudo Analítico dos Espelhos Esféricos</h1>
+        <p>O Referencial de Gauss, a Equação dos Pontos Conjugados e a Ampliação</p>
+    </header>
+    
+    <main class="container">
+        <!-- PROBLEMATIZAÇÃO -->
+        <section id="tela-problematizacao" class="card-panel">
+            <h2>Problematização Inicial</h2>
+            <p>Nas últimas aulas, aprendemos que o formato do espelho (seja ele côncavo ou convexo) permite gerar imagens com diferentes características (ampliadas, reduzidas, invertidas ou direitas), de acordo com a distância em que o objeto é posicionado. Até o momento, nosso principal método para prever essas imagens consistia em traçar geometricamente os raios luminosos em um plano.</p>
+            <p>No entanto, imagine os cientistas e projetistas tentando construir telescópios espaciais, ou engenheiros biomédicos projetando um equipamento a laser de alta precisão para cirurgias oculares. Eles não podem depender apenas de desenhos em escala num papel, que estão sujeitos a falhas milimétricas no traço do lápis. Eles precisam saber exatamente, em milímetros ou até nanômetros, onde a imagem se formará e qual será seu tamanho. Para isso, a Física nos fornece o seu maior "atalho": as ferramentas matemáticas!</p>
+            <p><strong>Para refletir: Você consegue imaginar como fabricantes de lentes de smartphones, microscópios e retrovisores realizam as contas para posicionar as peças de forma perfeita? Pense nos impactos e riscos de projetar tecnologias avançadas dependendo apenas de estimativas visuais, ao invés do rigor dos números.</strong></p>
+            
+            {% if resposta.prob_respondida %}
+            <div class="bloqueado">
+                🔒 Questão enviada. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="avancarParaConteudoSemSalvar()">Avançar para o Conteúdo</button>
+            {% else %}
+            <form onsubmit="avancarParaConteudo(event)">
+                <label for="resposta-prob" style="font-weight: 700; color: var(--dark-blue);">Formule uma hipótese detalhada a partir das suas vivências para a problematização acima:</label>
+                <textarea id="resposta-prob" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Iniciar Estudo</button>
+            </form>
+            {% endif %}
+        </section>
+        
+        <!-- CONTEÚDO -->
+        <section id="tela-conteudo" class="card-panel hidden">
+            <div class="info-box">
+                <p><strong>Duração Planejada:</strong> 2 aulas (100 minutos)</p>
+                <p><strong>Objetivos de Aprendizagem:</strong> Compreender o referencial de Gauss, aplicar a equação dos pontos conjugados e calcular o aumento linear transversal para espelhos esféricos.</p>
+            </div>
+            
+            <h2>Momento 1: O Referencial de Gauss</h2>
+            <div class="figure-container" style="float: right; margin: 0 0 2rem 2rem; max-width: 280px; padding: 1rem;">
+                <img src="{% static 'img/Carl_Friedrich_Gauss.jpg' %}" alt="Retrato de Carl Friedrich Gauss (1777-1855)">
+                <p class="figure-caption">Retrato de Carl Friedrich Gauss (1777-1855).</p>
+            </div>
+            <p>O chamado estudo analítico abandona a dependência de esboços manuais e passa a usar equações algébricas para descrever onde uma imagem aparece e quais suas dimensões. Para garantir cálculos precisos e consistentes, o primeiro passo é adotar um sistema de coordenadas bem definido.</p>
+            <p>O eminente matemático <strong>Carl Friedrich Gauss (1777-1855)</strong> foi pioneiro ao introduzir métodos algébricos rigorosos na óptica no século XIX. Em sua obra seminal <em>Óptica geométrica</em> (1841), ele formulou o conceito matemático de foco e criou equações para o cálculo de posicionamento e ampliação de imagens. Gauss não só desenvolveu as chamadas 'condições de nitidez' — requisitos cruciais para que um espelho produza projeções cristalinas e sem distorções severas —, como também idealizou o referencial padronizado que utilizamos até hoje no estudo dos sistemas ópticos.</p>
+            <p>Nesse Referencial de Gauss, convencionamos que o ponto de origem (0,0) do eixo cartesiano repousa exatamente sobre o vértice central do espelho.</p>
+            <div style="clear: both;"></div>
+            
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>Grandeza</th>
+                        <th>Sinal Positivo (+)</th>
+                        <th>Sinal Negativo (-)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Distância Focal (f)</strong></td>
+                        <td>Espelho Côncavo (\(f > 0\))</td>
+                        <td>Espelho Convexo (\(f < 0\))</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Posição do Objeto (p)</strong></td>
+                        <td>Objeto Real (\(p > 0\))</td>
+                        <td>Objeto Virtual (\(p < 0\))</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Posição da Imagem (p')</strong></td>
+                        <td>Imagem Real (\(p' > 0\))</td>
+                        <td>Imagem Virtual (\(p' < 0\))</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Altura (o, i)</strong></td>
+                        <td>Imagem Direita</td>
+                        <td>Imagem Invertida</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>Momento 2: Equação dos Pontos Conjugados</h2>
+            <p>A famosa Equação de Gauss (frequentemente chamada de equação dos pontos conjugados) é o elo matemático direto entre a coordenada onde repousa o objeto (\(p\)), a posição em que a imagem se forma (\(p'\)) e o próprio foco do sistema (\(f\)).</p>
+            
+            <div class="math-box">
+                \[ \frac{1}{f} = \frac{1}{p} + \frac{1}{p'} \]
+            </div>
+            
+            <p>Tenha em mente a regra básica: o raio de curvatura (\(R\)) de qualquer espelho esférico corresponderá sempre ao dobro de sua distância focal (\(R = 2f\)).</p>
+
+            <h2>Momento 3: Aumento Linear Transversal</h2>
+            <p>Por sua vez, a fórmula do Aumento Linear Transversal (\(A\)) atua como uma ferramenta para calcular as proporções da imagem em relação ao objeto original, servindo também para evidenciar a orientação espacial (se a imagem projetada ficará direita ou de ponta-cabeça).</p>
+            
+            <div class="math-box">
+                \[ A = \frac{i}{o} = -\frac{p'}{p} = \frac{f}{f - p} \]
+            </div>
+            
+            <ul class="content-list">
+                <li>Se <strong>\(|A| > 1\)</strong>: a imagem é maior que o objeto.</li>
+                <li>Se <strong>\(|A| < 1\)</strong>: a imagem é menor que o objeto.</li>
+                <li>Se <strong>\(A > 0\)</strong>: a imagem é direita (e virtual).</li>
+                <li>Se <strong>\(A < 0\)</strong>: a imagem é invertida (e real).</li>
+            </ul>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Analítico de Espelhos Esféricos</p>
+                <p style="text-align: center; margin-bottom: 2rem; font-size: 1.6rem; color: #64748b;">Ajuste a posição do objeto (\(p\)) e a distância focal (\(f\)) para ver os cálculos em tempo real!</p>
+                <canvas id="canvas-analitico"></canvas>
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-p">Posição do Objeto (\(p\)):</label>
+                        <input type="range" id="slider-p" min="10" max="400" step="10" value="150">
+                        <span id="valor-p" class="value-display">150 cm</span>
+                    </div>
+                    <div class="control-group">
+                        <label for="slider-f">Distância Focal (\(f\)):</label>
+                        <input type="range" id="slider-f" min="-100" max="100" step="10" value="50">
+                        <span id="valor-f" class="value-display">+50 cm</span>
+                    </div>
+                </div>
+                <div class="live-math-panel">
+                    <div class="live-math-item">
+                        <strong>Posição da Imagem (\(p'\))</strong>
+                        <span id="resultado-plinha" class="dynamic-value">75.0 cm (Real)</span>
+                    </div>
+                    <div class="live-math-item">
+                        <strong>Aumento Linear (\(A\))</strong>
+                        <span id="resultado-a" class="dynamic-value">-0.5 (Invertida)</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Momento 4: Exercícios Resolvidos de Fixação</h2>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 5.1: Encontrando o Foco</h3>
+                <p>Imagine um pequeno objeto luminoso alocado a 20 cm do vértice de um espelho esférico. Se a reflexão desse espelho produz uma imagem também real a uma distância de 30 cm, calcule o valor da distância focal e declare a classificação geométrica deste espelho.</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">a) 12 cm, espelho convexo</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">b) -12 cm, espelho convexo</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', true, 1)">c) 12 cm, espelho côncavo</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">d) 10 cm, espelho côncavo</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-1">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Seguindo a convenção de sinais de Gauss:<br>
+                    O objeto é real: \(p = +20 \text{ cm}\)<br>
+                    A imagem formada é real: \(p' = +30 \text{ cm}\)</p>
+                    <p>Aplicando a equação de Gauss:<br>
+                    \[\frac{1}{f} = \frac{1}{p} + \frac{1}{p'}\]<br>
+                    \[\frac{1}{f} = \frac{1}{20} + \frac{1}{30} = \frac{3+2}{60} = \frac{5}{60}\]<br>
+                    \[f = \frac{60}{5} = +12 \text{ cm}\]</p>
+                    <p>Como obtivemos um foco de valor positivo (\(f > 0\)), podemos concluir que se trata de um espelho côncavo.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra C.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 5.2: O Projetor</h3>
+                <p>Durante um experimento, um grupo de alunos deseja capturar a projeção de um pequeno filamento iluminado em uma tela. A tela e o objeto estão distanciados 30 cm entre si, e sabe-se que a projeção alcança uma ampliação de 2,5 vezes em relação ao objeto. Determine o modelo de espelho apropriado e calcule o seu respectivo foco.</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', true, 2)">a) Côncavo, \(f = 14,3 \text{ cm}\)</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">b) Côncavo, \(f = 20,0 \text{ cm}\)</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">c) Convexo, \(f = -14,3 \text{ cm}\)</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">d) Convexo, \(f = -20,0 \text{ cm}\)</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-2">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Imagens que podem ser projetadas em uma tela são obrigatoriamente de natureza real e, portanto, invertidas, exigindo um espelho côncavo. Disso extraímos que o aumento é negativo: \(A = -2,5\).<br>
+                    A distância física entre a tela e o objeto é traduzida algebricamente por: \(p' - p = 30 \text{ cm}\).</p>
+                    <p>Usando a relação do aumento linear: \(A = -\frac{p'}{p} \Rightarrow -2,5 = -\frac{p'}{p} \Rightarrow p' = 2,5p\).<br>
+                    Inserindo essa relação na diferença de distâncias, obtemos: \(2,5p - p = 30 \Rightarrow 1,5p = 30 \Rightarrow p = 20 \text{ cm}\).<br>
+                    Consequentemente, a posição da imagem vale \(p' = 2,5 \cdot 20 = 50 \text{ cm}\).</p>
+                    <p>Agora, podemos descobrir o foco aplicando Gauss:<br>
+                    \[\frac{1}{f} = \frac{1}{20} + \frac{1}{50} = \frac{5+2}{100} = \frac{7}{100}\]<br>
+                    \[f = \frac{100}{7} \approx 14,3 \text{ cm}\]</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra A.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 5.3: O Retrovisor Convexo</h3>
+                <p>O retrovisor lateral de um carro de passeio usa um espelho convexo cujo raio de curvatura é de 40 cm. Se um motociclista (objeto) estiver se aproximando e chegar à marca de 60 cm deste retrovisor, em qual posição aparente a imagem dele vai surgir e de que tipo ela será?</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">a) Real e a 15 cm do espelho</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">b) Virtual e a 30 cm do espelho</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', true, 3)">c) Virtual e a 15 cm do espelho</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">d) Real e a 30 cm do espelho</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-3">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Como se trata de um espelho convexo (foco localizado atrás do espelho), adotaremos o raio com sinal negativo. Logo, \(f = \frac{-40}{2} = -20 \text{ cm}\).<br>
+                    Posição real da moto: \(p = 60 \text{ cm}\).</p>
+                    <p>Usando a equação de Gauss:<br>
+                    \[\frac{1}{f} = \frac{1}{p} + \frac{1}{p'}\]<br>
+                    \[\frac{1}{-20} = \frac{1}{60} + \frac{1}{p'}\]<br>
+                    \[\frac{1}{p'} = -\frac{1}{20} - \frac{1}{60} = \frac{-3-1}{60} = -\frac{4}{60} = -\frac{1}{15}\]<br>
+                    \[p' = -15 \text{ cm}\]</p>
+                    <p>O fato do resultado de \(p'\) ser negativo ratifica que estamos lidando com uma imagem de natureza Virtual, avistada a 15 cm atrás do espelho.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra C.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 5.4: O Espelho Odontológico</h3>
+                <p>Em uma consulta, um cirurgião-dentista usa um espelhinho clínico esférico posicionando-o a exatos 2,0 cm de um molar. Ao visualizar o dente pelo espelho, ele enxerga uma imagem refletida totalmente direita e com o triplo do tamanho original. Identifique a natureza e o raio de curvatura desse equipamento odontológico.</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">a) Côncavo, 3,0 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">b) Convexo, 6,0 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', true, 4)">c) Côncavo, 6,0 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">d) Convexo, 3,0 cm</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-4">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>A observação de uma imagem simultaneamente direita e ampliada é exclusiva de espelhos côncavos e só ocorre quando o objeto cruza o foco. Assim, o aumento é positivo (\(A = +3\)) e \(p = 2,0 \text{ cm}\).</p>
+                    <p>Utilizando a variante da equação de aumento que envolve o foco:<br>
+                    \[A = \frac{f}{f - p} \Rightarrow 3 = \frac{f}{f - 2}\]<br>
+                    \[3(f - 2) = f \Rightarrow 3f - 6 = f \Rightarrow 2f = 6 \Rightarrow f = +3 \text{ cm}\]</p>
+                    <p>A obtenção de um valor focal positivo (\(+3 \text{ cm}\)) nos garante que é um espelho côncavo. Como o raio sempre é o dobro:<br>
+                    \[R = 2 \cdot f = 2 \cdot 3 = 6 \text{ cm}\]</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra C.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 5.5: Construindo um Telescópio</h3>
+                <p>Um jovem astrônomo projeta um tubo reflexivo usando um espelho esférico côncavo com um raio de 40 cm. Caso ele precise que um determinado objeto-alvo reproduza uma imagem de aspecto virtual e com proporções três vezes maiores, qual é a distância precisa em que o alvo deve ser ancorado frente ao espelho?</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">a) 6,6 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">b) 20,0 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', true, 5)">c) 13,3 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">d) 26,6 cm</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-5">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Como se trata de um modelo côncavo, o foco fica na face real e vale metade do raio (\(f = +20 \text{ cm}\)).<br>
+                    A especificação exige uma imagem virtual e de triplo de tamanho, o que nos obriga a definir o aumento como \(A = +3\).</p>
+                    <p>Inserindo essas condições na fórmula do aumento conjugado ao foco:<br>
+                    \[A = \frac{f}{f - p} \Rightarrow 3 = \frac{20}{20 - p}\]<br>
+                    \[3(20 - p) = 20 \Rightarrow 60 - 3p = 20\]<br>
+                    \[-3p = 20 - 60 \Rightarrow -3p = -40\]<br>
+                    \[p = \frac{40}{3} \approx 13,3 \text{ cm}\]</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra C.</p>
+                </div>
+            </div>
+
+            <hr style="margin: 6rem 0; border: none; border-top: 2px solid #cbd5e1;">
+            
+            <h2>Questionário de Consolidação</h2>
+            {% if resposta.final_respondida %}
+            <div class="bloqueado">
+                🔒 Encontro finalizado. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="window.location.href='{% url 'home' %}'">Voltar à Página Inicial</button>
+            {% else %}
+            <form onsubmit="finalizarEncontro(event)">
+                <label for="resposta-final" style="font-weight: 700; color: var(--dark-blue); font-size: 2.1rem; margin-bottom: 1rem;">
+                    Nas últimas aulas, aprendemos que o formato do espelho (seja ele côncavo ou convexo) permite gerar imagens com diferentes características (ampliadas, reduzidas, invertidas ou direitas), de acordo com a distância em que o objeto é posicionado. Até o momento, nosso principal método para prever essas imagens consistia em traçar geometricamente os raios luminosos em um plano.<br><br>
+                    No entanto, imagine os cientistas e projetistas tentando construir telescópios espaciais, ou engenheiros biomédicos projetando um equipamento a laser de alta precisão para cirurgias oculares. Eles não podem depender apenas de desenhos em escala num papel, que estão sujeitos a falhas milimétricas no traço do lápis. Eles precisam saber exatamente, em milímetros ou até nanômetros, onde a imagem se formará e qual será seu tamanho. Para isso, a Física nos fornece o seu maior "atalho": as ferramentas matemáticas!<br><br>
+                    Para refletir: Você consegue imaginar como fabricantes de lentes de smartphones, microscópios e retrovisores realizam as contas para posicionar as peças de forma perfeita? Pense nos impactos e riscos de projetar tecnologias avançadas dependendo apenas de estimativas visuais, ao invés do rigor dos números.
+                </label>
+                <textarea id="resposta-final" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Finalizar Encontro</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        async function verificarResposta(elementoClicado, idCaixaResolucao, isCorreta, idExercicio) {
+            const caixaResolucao = document.getElementById(idCaixaResolucao);
+            caixaResolucao.classList.remove('resposta-correta', 'resposta-incorreta');
+            if (isCorreta) {
+                caixaResolucao.classList.add('resposta-correta');
+                elementoClicado.classList.add('resposta-correta');
+            } else {
+                caixaResolucao.classList.add('resposta-incorreta');
+                elementoClicado.classList.add('resposta-incorreta');
+            }
+            caixaResolucao.classList.add('visible');
+            const alternativas = elementoClicado.parentElement.children;
+            for (let i = 0; i < alternativas.length; i++) {
+                alternativas[i].classList.add('desabilitado');
+            }
+            const textoAlternativa = elementoClicado.innerText;
+            const status = isCorreta ? "Correta_E5" : "Incorreta_E5";
+            const respostaCompleta = status + " - " + textoAlternativa;
+            try {
+                await postResposta('exercicio_fixacao_' + idExercicio, respostaCompleta);
+            } catch (erro) {
+                console.error("Erro na comunicação", erro);
+            }
+        }
+
+        async function postResposta(tipo, texto) {
+            const formData = new FormData();
+            formData.append('numero_encontro', 5);
+            formData.append('tipo_pergunta', tipo);
+            formData.append('resposta', texto);
+            return fetch('/gravar_resposta/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            });
+        }
+
+        async function avancarParaConteudo(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-prob').value;
+            const response = await postResposta('inicial', texto);
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function avancarParaConteudoSemSalvar() {
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function finalizarEncontro(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-final').value;
+            const response = await postResposta('final', texto);
+            window.location.href = "{% url 'home' %}";
+        }
+
+        // Script Simulador Analítico
+        document.addEventListener("DOMContentLoaded", function () {
+            const canvas = document.getElementById('canvas-analitico');
+            const ctx = canvas.getContext('2d');
+            
+            const sliderP = document.getElementById('slider-p');
+            const sliderF = document.getElementById('slider-f');
+            const valP = document.getElementById('valor-p');
+            const valF = document.getElementById('valor-f');
+            const resPlinha = document.getElementById('resultado-plinha');
+            const resA = document.getElementById('resultado-a');
+            
+            let p = 150;
+            let f = 50;
+            
+            function draw() {
+                // Update math
+                let plinhaStr = "";
+                let aStr = "";
+                if (f === p) {
+                    plinhaStr = "Imprópria (Infinito)";
+                    aStr = "Indefinido";
+                } else {
+                    let plinha = (p * f) / (p - f);
+                    let a = -(plinha / p);
+                    
+                    let natP = plinha > 0 ? "(Real)" : "(Virtual)";
+                    let natA = a > 0 ? "(Direita)" : "(Invertida)";
+                    
+                    plinhaStr = plinha.toFixed(1) + " cm " + natP;
+                    aStr = a.toFixed(2) + " " + natA;
+                }
+                resPlinha.textContent = plinhaStr;
+                resA.textContent = aStr;
+                
+                // Draw canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const w = canvas.width;
+                const cy = canvas.height / 2;
+                const vX = w / 2;
+                
+                // Eixo principal
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(w, cy);
+                ctx.strokeStyle = "#94a3b8";
+                ctx.stroke();
+                
+                // Espelho
+                ctx.beginPath();
+                if (f > 0) {
+                    ctx.arc(vX - 2*f, cy, 2*f, -0.6, 0.6);
+                } else {
+                    ctx.arc(vX - 2*f, cy, Math.abs(2*f), Math.PI - 0.6, Math.PI + 0.6);
+                }
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#0284c7";
+                ctx.stroke();
+                
+                // Vértice, Foco, Centro
+                ctx.fillStyle = "#333";
+                ctx.beginPath(); ctx.arc(vX, cy, 4, 0, 6.28); ctx.fill();
+                ctx.beginPath(); ctx.arc(vX - f, cy, 4, 0, 6.28); ctx.fill();
+                ctx.beginPath(); ctx.arc(vX - 2*f, cy, 4, 0, 6.28); ctx.fill();
+                ctx.font = "14px Inter";
+                ctx.fillText("V", vX + 5, cy + 20);
+                ctx.fillText("F", vX - f - 5, cy + 20);
+                ctx.fillText("C", vX - 2*f - 5, cy + 20);
+                
+                // Objeto
+                const objH = 40;
+                ctx.beginPath();
+                ctx.moveTo(vX - p, cy);
+                ctx.lineTo(vX - p, cy - objH);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = "#eab308";
+                ctx.stroke();
+                
+                // Imagem
+                if (p !== f) {
+                    let plinha = (p * f) / (p - f);
+                    let a = -(plinha / p);
+                    let imgH = objH * a;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(vX - plinha, cy);
+                    ctx.lineTo(vX - plinha, cy - imgH);
+                    ctx.strokeStyle = plinha > 0 ? "#a855f7" : "#c084fc";
+                    ctx.stroke();
+                }
+            }
+            
+            sliderP.addEventListener('input', function() { p = parseInt(this.value); valP.textContent = p + " cm"; draw(); });
+            sliderF.addEventListener('input', function() { f = parseInt(this.value); if(f===0)f=1; valF.textContent = (f>0?"+":"") + f + " cm"; draw(); });
+            
+            canvas.width = 800;
+            canvas.height = 300;
+            draw();
+        });
+    </script>
+</body>
+</html>

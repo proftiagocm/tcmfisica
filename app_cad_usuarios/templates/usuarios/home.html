@@ -1,0 +1,509 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ÓPTICA GEOMÉTRICA - MNPEF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'img/chapeu-de-graduacao.png' %}">
+
+    <style>
+        :root {
+            --primary-color: #FED001;
+            --dark-blue: rgb(49, 97, 169);
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        p, a {
+            font-size: 1.6rem;
+        }
+
+        h1 { font-size: 4.0rem; }
+        h2 { font-size: 4.0rem; }
+        h3 { font-size: 3.2rem; }
+
+        .wrapperContainer {
+            padding-top: 1px;
+        }
+
+        .wrapperContainer-dark {
+            background-color: var(--dark-blue);
+            color: #fafafa;
+        }
+
+        .wrapperContainer-light {
+            background-color: #fafafa;
+        }
+
+        .wrapperContainer-fixed {
+            position: sticky;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .wrapperContainer-padded {
+            padding: 10rem 0;
+        }
+
+        .container {
+            max-width: 127.6rem;
+            margin: auto;
+            padding: 0 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-color);
+            padding: 2rem 0;
+        }
+
+        .header_nav ul {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .header_nav a {
+            padding: .75em 1.15em;
+            border: solid 1px var(--primary-color);
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .header_nav a:hover {
+            background-color: var(--primary-color);
+            color: var(--dark-blue);
+        }
+
+        .saudacao {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+
+        .wrapperContainer-hero {
+            background-image: linear-gradient(transparent, rgb(255, 255, 86));
+        }
+
+        .heroBanner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 5rem;
+            padding: 8rem 2rem;
+        }
+
+        .hero_title {
+            color: var(--dark-blue);
+            font-size: 2.8rem;
+            line-height: 1.5;
+            text-align: left;
+            max-width: 700px;
+        }
+
+        .img-home {
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section_title {
+            text-align: center;
+            margin-bottom: 6rem;
+            color: #1a1a1a;
+        }
+
+        /* Estilos do Carrossel de Encontros */
+        .carousel-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            margin: 2rem 0 4rem 0;
+        }
+
+        .carousel-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 2.5rem;
+            padding: 2rem 1rem;
+            scroll-behavior: smooth;
+            -ms-overflow-style: none; /* Oculta scrollbar no IE e Edge */
+            scrollbar-width: none; /* Oculta scrollbar no Firefox */
+            width: 100%;
+        }
+
+        .carousel-container::-webkit-scrollbar {
+            display: none; /* Oculta scrollbar no Chrome, Safari e Opera */
+        }
+
+        .card-wrapper {
+            flex: 0 0 320px; /* Largura fixa de cada cartão no carrossel */
+            scroll-snap-align: start;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.3s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card-locked {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+            cursor: not-allowed;
+        }
+
+        .card:hover:not(.card-locked) {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-img-placeholder {
+            width: 100%;
+            height: 180px;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 1.4rem;
+        }
+
+        .card-content {
+            padding: 2.5rem;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--dark-blue);
+        }
+
+        .card-description {
+            font-size: 1.6rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+        }
+
+        /* Controles de Navegação do Carrossel */
+        .carousel-btn {
+            background-color: var(--dark-blue);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 2.4rem;
+            cursor: pointer;
+            position: absolute;
+            z-index: 10;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: background-color 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--dark-blue);
+            transform: scale(1.1);
+        }
+
+        .prev-btn { left: -25px; }
+        .next-btn { right: -25px; }
+
+        @media (max-width: 768px) {
+            .carousel-btn { display: none; }
+            .card-wrapper { flex: 0 0 280px; }
+        }
+
+        .escola {
+            display: flex;
+            gap: 7rem;
+            align-items: center;
+        }
+
+        .escola img {
+            width: 40rem;
+            border-radius: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 5rem;
+            font-size: 1.4rem;
+            line-height: 2;
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapperContainer wrapperContainer-dark wrapperContainer-fixed">
+        <header class="header container">
+            <h1>ÓPTICA GEOMÉTRICA</h1>
+            <nav class="header_nav">
+                <ul>
+                    {% if aluno %}
+                    <li class="saudacao">Olá, {{ aluno.nome }}</li>
+                    <li><a href="{% url 'dados_alunos' %}">Meu Painel</a></li>
+                    <li><a href="{% url 'logout' %}" style="border-color: #ff4d4d; color: #ff4d4d;">Sair</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login_aluno' %}">Login Aluno</a></li>
+                    <li><a href="{% url 'matricula_aluno' %}">Matricule-se</a></li>
+                    {% endif %}
+                    <li><a href="#contatos">Contato</a></li>
+                </ul>
+            </nav>
+        </header>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-hero">
+        <section class="container heroBanner">
+            <div class="header_content">
+                <h2 class="hero_title">Nossa sequência didática de Óptica Geométrica promove a compreensão detalhada dos fenómenos luminosos, conectando princípios fundamentais a experimentos práticos e simulações para o Ensino Médio.</h2>
+                {% if not aluno %}
+                <a href="{% url 'matricula_aluno' %}" class="saudacao" style="display:inline-block; margin-top:2rem; background: var(--dark-blue); padding: 1.5rem 3rem; border-radius: 4px; text-decoration:none;">Começar Agora →</a>
+                {% endif %}
+            </div>
+            <img src="{% static 'img/logo.png' %}" alt="Logo Física" class="img-home">
+        </section>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-light wrapperContainer-padded" id="cronograma">
+        <section class="container">
+            <h2 class="section_title">Cronograma de Estudos</h2>
+
+            <div class="carousel-wrapper">
+                <button class="carousel-btn prev-btn" aria-label="Anterior">&#10094;</button>
+                
+                <div class="carousel-container" id="encontros-carousel">
+                    
+                    {% if aluno and modulo1_liberado %}
+                    <a href="{% url 'encontro1' %}" class="card-wrapper">
+                        <article class="card">
+                            <img src="{% static 'img/img001.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">1. Princípios e Câmara Escura</h3>
+                                <p class="card-description">Fundamentos da óptica, propagação retilínea e construção prática.</p>
+                            </div>
+                        </article>
+                    </a>
+                    {% else %}
+                    <div onclick="alert('🔒 Acesso Restrito: Faça login ou aguarde a liberação deste módulo pelo professor.')" class="card-wrapper card-locked">
+                        <article class="card">
+                            <span class="lock-icon">🔒 Bloqueado</span>
+                            <img src="{% static 'img/img001.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">1. Princípios e Câmara Escura</h3>
+                                <p class="card-description">Fundamentos da óptica, propagação retilínea e construção prática.</p>
+                            </div>
+                        </article>
+                    </div>
+                    {% endif %}
+
+                    {% if aluno and modulo2_liberado %}
+                    <a href="{% url 'encontro2' %}" class="card-wrapper">
+                        <article class="card">
+                            <img src="{% static 'img/img012.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">2. Reflexão e Espelhos Planos</h3>
+                                <p class="card-description">Leis da reflexão, campo visual e simuladores em HTML.</p>
+                            </div>
+                        </article>
+                    </a>
+                    {% else %}
+                    <div onclick="alert('🔒 Acesso Restrito: Faça login ou aguarde a liberação deste módulo pelo professor.')" class="card-wrapper card-locked">
+                        <article class="card">
+                            <span class="lock-icon">🔒 Bloqueado</span>
+                            <img src="{% static 'img/img012.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">2. Reflexão e Espelhos Planos</h3>
+                                <p class="card-description">Leis da reflexão, campo visual e simuladores em HTML.</p>
+                            </div>
+                        </article>
+                    </div>
+                    {% endif %}
+
+                    {% if aluno and modulo3_liberado %}
+                    <a href="{% url 'encontro3' %}" class="card-wrapper">
+                        <article class="card">
+                            <img src="{% static 'img/img024.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">3. Caleidoscópio</h3>
+                                <p class="card-description">Associação de espelhos e construção experimental.</p>
+                            </div>
+                        </article>
+                    </a>
+                    {% else %}
+                    <div onclick="alert('🔒 Acesso Restrito: Faça login ou aguarde a liberação deste módulo pelo professor.')" class="card-wrapper card-locked">
+                        <article class="card">
+                            <span class="lock-icon">🔒 Bloqueado</span>
+                            <img src="{% static 'img/img024.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                            <div class="card-content">
+                                <h3 class="card-title">3. Caleidoscópio</h3>
+                                <p class="card-description">Associação de espelhos e construção experimental.</p>
+                            </div>
+                        </article>
+                    </div>
+                    {% endif %}
+
+                    {% if aluno and modulo4_liberado %}
+                    <a href="{% url 'encontro4' %}" class="card-wrapper">
+                        <article class="card">
+                            <img src="{% static 'img/img028.png' %}" alt="Capa Encontro 4" style="width: 100%; height: 180px; object-fit: cover; display: block; margin: 0;">
+                            <div class="card-content">
+                                <h3 class="card-title">4. Espelhos Esféricos</h3>
+                                <p class="card-description">Análise geométrica da formação de imagens por meio de raios notáveis.</p>
+                            </div>
+                        </article>
+                    </a>
+                    {% else %}
+                    <div onclick="alert('🔒 Acesso Restrito: Faça login ou aguarde a liberação deste módulo pelo professor.')" class="card-wrapper card-locked">
+                        <article class="card">
+                            <span class="lock-icon">🔒 Bloqueado</span>
+                            <img src="{% static 'img/img028.png' %}" alt="Capa Encontro 4" style="width: 100%; height: 180px; object-fit: cover; display: block; margin: 0;">
+                            <div class="card-content">
+                                <h3 class="card-title">4. Espelhos Esféricos</h3>
+                                <p class="card-description">Análise geométrica da formação de imagens por meio de raios notáveis.</p>
+                            </div>
+                        </article>
+                    </div>
+                    {% endif %}
+
+                    {% if aluno and modulo5_liberado %}
+                    <a href="{% url 'encontro5' %}" class="card-wrapper">
+                        <article class="card">
+                            <img src="{% static 'img/Carl_Friedrich_Gauss.jpg' %}" alt="Capa Encontro 5" style="width: 100%; height: 180px; object-fit: cover; display: block; margin: 0;">
+                            <div class="card-content">
+                                <h3 class="card-title">5. Estudo Analítico</h3>
+                                <p class="card-description">Tratamento matemático utilizando a Equação de Gauss e ampliação.</p>
+                            </div>
+                        </article>
+                    </a>
+                    {% else %}
+                    <div onclick="alert('🔒 Acesso Restrito: Faça login ou aguarde a liberação deste módulo pelo professor.')" class="card-wrapper card-locked">
+                        <article class="card">
+                            <span class="lock-icon">🔒 Bloqueado</span>
+                            <img src="{% static 'img/Carl_Friedrich_Gauss.jpg' %}" alt="Capa Encontro 5" style="width: 100%; height: 180px; object-fit: cover; display: block; margin: 0;">
+                            <div class="card-content">
+                                <h3 class="card-title">5. Estudo Analítico</h3>
+                                <p class="card-description">Tratamento matemático utilizando a Equação de Gauss e ampliação.</p>
+                            </div>
+                        </article>
+                    </div>
+                    {% endif %}
+
+
+
+                </div>
+                
+                <button class="carousel-btn next-btn" aria-label="Próximo">&#10095;</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-dark wrapperContainer-padded" id="escola">
+        <section class="container escola">
+            <img src="{% static 'img/nossa-escola.png' %}" alt="UNIFESSPA">
+            <div class="escola_content">
+                <h2 class="escola_title" style="color: var(--primary-color);">MNPEF Polo 29 - UNIFESSPA</h2>
+                <p>O Mestrado Nacional Profissional em Ensino de Física (MNPEF) qualifica professores para transformar a educação básica através de produtos educacionais inovadores.</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-light wrapperContainer-padded" id="contatos">
+        <section class="container">
+            <h2 class="section_title">Localização e Contato</h2>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3972.123!2d-49.123!3d-5.123!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNcKwMDcnMjIuOCJTIDQ5wrAwNyc0OC4wIlc!5e0!3m2!1spt-BR!2sbr!4v123456789" width="100%" height="400" style="border:0; border-radius:15px;" allowfullscreen="" loading="lazy"></iframe>
+            <p style="text-align: center; margin-top: 3rem;">Marabá - PA | E-mail: klaiver.silva@professor.to.gov.br - tiagocm@unifesspa.edu.br</p>
+        </section>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-dark">
+        <footer class="footer">
+            <p><strong>Desenvolvedores:</strong></p>
+            <p>
+                <a href="http://lattes.cnpq.br/5732953232973758" target="_blank" rel="noopener noreferrer">Klaiver Pereira da Silva</a> |
+                <a href="http://lattes.cnpq.br/9306630206104451" target="_blank" rel="noopener noreferrer">Tiago Carvalho Martins</a> |
+                <a href="http://lattes.cnpq.br/1174222192297414" target="_blank" rel="noopener noreferrer">Ruan Carlos Alfonco Martins</a>
+            </p>
+            <p>© 2026 MNPEF UNIFESSPA - Produto Educacional</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const carousel = document.getElementById('encontros-carousel');
+            const prevBtn = document.querySelector('.prev-btn');
+            const nextBtn = document.querySelector('.next-btn');
+            
+            // Deslocamento é a largura fixa do card (320px) + o gap do container (25px)
+            const scrollAmount = 345; 
+
+            if(prevBtn && nextBtn && carousel) {
+                prevBtn.addEventListener('click', () => {
+                    carousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

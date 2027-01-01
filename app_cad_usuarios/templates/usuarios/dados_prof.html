@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados Professor</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("{% static 'img/logo.png' %}");
+            background-size: cover;
+            background-position: center;
+            color: #fff; /* Cor do texto */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 90%; /* Ajustando a largura para 90% */
+            max-width: 400px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: rgba(70, 105, 159, 0.7); /* Cor de fundo com transparência */
+        }
+        .field {
+            margin-bottom: 15px;
+        }
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .field input, .field select {
+            width: calc(100% - 16px);
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff; /* Cor de fundo branca */
+        }
+        .field input[type="date"] {
+            /* Alterar aparência do campo de data para o formato padrão do sistema */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        .field input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .field input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Área do Professor</h1>
+        <div class="field">
+            <label for="nome">Nome:</label>
+            <input type="text" id="nome" name="nome" value="{{ professor.0 }}" readonly>
+        </div>
+        
+        <div class="field">
+            <label for="disciplina">Disciplina Ministrada:</label>
+            <input type="text" id="disciplina" name="disciplina" value="{{ professor.11 }}" readonly>
+        </div>             
+        <div class="field">
+            <label for="turno">Turno da Aula:</label>
+            <input type="text" id="turno" name="turno" value="{{ professor.12 }}" readonly>
+        </div>       
+        
+        <div class="field">
+            <label for="carga_horaria">Carga Horária de Aulas:</label>
+            <input type="text" id="carga_horaria" name="carga_horaria" value="{{ professor.10 }} Horas" readonly>
+        </div>
+        <div class="field">
+            <label for="salario">Salário:</label>
+            <input type="text" id="salario" name="salario" value="{{ professor.9 }}" readonly>
+        </div>
+      
+    </div>
+</body>
+</html>

@@ -1,0 +1,355 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Aluno - ÓPTICA GEOMÉTRICA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link rel="shortcut icon" type="image/png" href="{% static 'img/chapeu-de-graduacao.png' %}">
+
+    <style>
+        :root {
+            --primary-color: #FED001;
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+        }
+
+        p,
+        a {
+            font-size: 1.6rem;
+        }
+
+        h1 {
+            font-size: 4.0rem;
+        }
+
+        h2 {
+            font-size: 4rem;
+        }
+
+        h3 {
+            font-size: 3.2rem;
+        }
+
+        .wrapperContainer {
+            padding-top: 1px;
+        }
+
+        .wrapperContainer-dark,
+        .wrapperContainer-dark2 {
+            background-color: rgb(49, 97, 169);
+            color: #fafafa;
+        }
+
+        .wrapperContainer-light {
+            background-color: #fafafa;
+        }
+
+        .wrapperContainer-fixed {
+            position: sticky;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+
+        .wrapperContainer-padded {
+            padding-top: 6rem;
+            padding-bottom: 8rem;
+        }
+
+        .container {
+            max-width: 127.6rem;
+            margin: auto;
+        }
+
+        .section_title {
+            padding: 4rem 0;
+            text-align: center;
+            margin: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary-color);
+            padding: 2rem 0;
+            background-color: rgb(49, 97, 169);
+        }
+
+        .header_nav ul {
+            display: flex;
+            gap: 1.5rem;
+            list-style-type: none;
+            align-items: center;
+        }
+
+        .header_nav a {
+            padding: .75em 1.15em;
+            border: solid 1px var(--primary-color);
+            text-decoration: none;
+            color: var(--primary-color);
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .header_nav a:hover {
+            background-color: var(--primary-color);
+            color: rgb(49, 97, 169);
+        }
+
+        .saudacao {
+            color: #fafafa;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            text-align: left;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+            position: relative; /* Adicionado para suportar o icone de bloqueio */
+            height: 100%;
+        }
+
+        .card:hover:not(.card-locked) {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Estilos de bloqueio adicionados */
+        .card-locked {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+            cursor: not-allowed;
+        }
+
+        .lock-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .card-img-placeholder {
+            width: 100%;
+            height: 200px;
+            background-color: #d9d9d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666666;
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+
+        .card-content {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+        }
+
+        .card-description {
+            font-size: 1.8rem;
+            line-height: 1.5;
+            color: #4a4a4a;
+            margin: 0;
+        }
+
+        .footer {
+            font-size: 1.6rem;
+            text-align: center;
+            padding: 4.5rem;
+        }
+
+        .footer a {
+            color: inherit;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapperContainer wrapperContainer-dark wrapperContainer-fixed">
+        <header class="header container">
+            <h1>ÓPTICA GEOMÉTRICA</h1>
+            <nav class="header_nav">
+                <ul>
+                    <li class="saudacao">Olá, {{ aluno.nome }}!</li>
+                    <li><a href="{% url 'home' %}">Sair</a></li>
+                </ul>
+            </nav>
+        </header>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-light wrapperContainer-padded">
+        <section class="container">
+            <h2 class="section_title">Seu Cronograma de Estudos</h2>
+
+            <div class="card-container">
+
+                {% if modulo1_liberado %}
+                <a href="{% url 'encontro1' %}" style="text-decoration: none; color: inherit;">
+                    <article class="card">
+                        <img src="{% static 'img/img001.png' %}" alt="encontro1"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 1: Princípios da Óptica e Câmara Escura</h3>
+                            <p class="card-description">Introdução aos fundamentos da óptica geométrica, princípios de propagação e construção prática de uma câmara escura de orifício.</p>
+                        </div>
+                    </article>
+                </a>
+                {% else %}
+                <div onclick="alert('🔒 Acesso Restrito: Aguarde a liberação deste módulo pelo professor.')" style="text-decoration: none; color: inherit;">
+                    <article class="card card-locked">
+                        <span class="lock-icon">🔒 Bloqueado</span>
+                        <img src="{% static 'img/img001.png' %}" alt="encontro1"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 1: Princípios da Óptica e Câmara Escura</h3>
+                            <p class="card-description">Introdução aos fundamentos da óptica geométrica, princípios de propagação e construção prática de uma câmara escura de orifício.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endif %}
+
+                {% if modulo2_liberado %}
+                <a href="{% url 'encontro2' %}" style="text-decoration: none; color: inherit;">
+                    <article class="card">
+                        <img src="{% static 'img/img012.png' %}" alt="encontro2"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 2: Leis da Reflexão e Espelhos Planos</h3>
+                            <p class="card-description">Estudo do fenômeno da reflexão, delineamento do campo visual, enantiomorfismo e análise cinemática utilizando simulação em HTML.</p>
+                        </div>
+                    </article>
+                </a>
+                {% else %}
+                <div onclick="alert('🔒 Acesso Restrito: Aguarde a liberação deste módulo pelo professor.')" style="text-decoration: none; color: inherit;">
+                    <article class="card card-locked">
+                        <span class="lock-icon">🔒 Bloqueado</span>
+                        <img src="{% static 'img/img012.png' %}" alt="encontro2"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 2: Leis da Reflexão e Espelhos Planos</h3>
+                            <p class="card-description">Estudo do fenômeno da reflexão, delineamento do campo visual, enantiomorfismo e análise cinemática utilizando simulação em HTML.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endif %}
+
+                {% if modulo3_liberado %}
+                <a href="{% url 'encontro3' %}" style="text-decoration: none; color: inherit;">
+                    <article class="card">
+                        <img src="{% static 'img/img024.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 3: Associação de Espelhos e Caleidoscópio</h3>
+                            <p class="card-description">Análise da múltipla reflexão da luz, validação matemática da contagem de imagens e construção experimental de um caleidoscópio óptico.</p>
+                        </div>
+                    </article>
+                </a>
+                {% else %}
+                <div onclick="alert('🔒 Acesso Restrito: Aguarde a liberação deste módulo pelo professor.')" style="text-decoration: none; color: inherit;">
+                    <article class="card card-locked">
+                        <span class="lock-icon">🔒 Bloqueado</span>
+                        <img src="{% static 'img/img024.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: 100%; display: block; margin: 0rem 0 0rem 0; border-radius: 8px;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 3: Associação de Espelhos e Caleidoscópio</h3>
+                            <p class="card-description">Análise da múltipla reflexão da luz, validação matemática da contagem de imagens e construção experimental de um caleidoscópio óptico.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endif %}
+
+                {% if modulo4_liberado %}
+                <a href="{% url 'encontro4' %}" style="text-decoration: none; color: inherit;">
+                    <article class="card">
+                        <img src="{% static 'img/img028.png' %}" alt="encontro4" style="width: 100%; height: 200px; object-fit: cover; display: block; margin: 0; border-radius: 8px 8px 0 0;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 4: Reflexão em Espelhos Esféricos</h3>
+                            <p class="card-description">Análise geométrica da formação de imagens em espelhos côncavos e convexos por meio do comportamento de raios notáveis em simulador virtual.</p>
+                        </div>
+                    </article>
+                </a>
+                {% else %}
+                <div onclick="alert('🔒 Acesso Restrito: Aguarde a liberação deste módulo pelo professor.')" style="text-decoration: none; color: inherit;">
+                    <article class="card card-locked">
+                        <span class="lock-icon">🔒 Bloqueado</span>
+                        <img src="{% static 'img/img028.png' %}" alt="encontro4" style="width: 100%; height: 200px; object-fit: cover; display: block; margin: 0; border-radius: 8px 8px 0 0;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 4: Reflexão em Espelhos Esféricos</h3>
+                            <p class="card-description">Análise geométrica da formação de imagens em espelhos côncavos e convexos por meio do comportamento de raios notáveis em simulador virtual.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endif %}
+
+                {% if modulo5_liberado %}
+                <a href="{% url 'encontro5' %}" style="text-decoration: none; color: inherit;">
+                    <article class="card">
+                        <img src="{% static 'img/Carl_Friedrich_Gauss.jpg' %}" alt="encontro5" style="width: 100%; height: 200px; object-fit: cover; display: block; margin: 0; border-radius: 8px 8px 0 0;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 5: Estudo Analítico do Espelho Esférico</h3>
+                            <p class="card-description">Tratamento matemático utilizando a Equação de Gauss e o aumento linear transversal, com validação de cálculos via simulação computacional.</p>
+                        </div>
+                    </article>
+                </a>
+                {% else %}
+                <div onclick="alert('🔒 Acesso Restrito: Aguarde a liberação deste módulo pelo professor.')" style="text-decoration: none; color: inherit;">
+                    <article class="card card-locked">
+                        <span class="lock-icon">🔒 Bloqueado</span>
+                        <img src="{% static 'img/Carl_Friedrich_Gauss.jpg' %}" alt="encontro5" style="width: 100%; height: 200px; object-fit: cover; display: block; margin: 0; border-radius: 8px 8px 0 0;">
+                        <div class="card-content">
+                            <h3 class="card-title">Encontro 5: Estudo Analítico do Espelho Esférico</h3>
+                            <p class="card-description">Tratamento matemático utilizando a Equação de Gauss e o aumento linear transversal, com validação de cálculos via simulação computacional.</p>
+                        </div>
+                    </article>
+                </div>
+                {% endif %}
+
+
+            </div>
+        </section>
+    </div>
+
+    <div class="wrapperContainer wrapperContainer-dark ">
+        <footer class="footer">
+            <p style="margin-bottom: 1rem;"><strong>MNPEF - Polo 29 UNIFESSPA</strong></p>
+            <p>Produto Educacional desenvolvido para o Ensino Médio.</p>
+        </footer>
+    </div>
+</body>
+</html>

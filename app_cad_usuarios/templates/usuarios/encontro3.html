@@ -1,0 +1,2464 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .math-box {
+            background: white;
+            padding: 2rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 2.5rem 0;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+            overflow-x: auto;
+        }
+
+        /* Estilos de Validação de Resposta */
+        .resposta-correta {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+        }
+
+        .resposta-incorreta {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+
+        .alternativas li.desabilitado {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        :root {
+            --primary-color: #FED001;
+            --dark-blue: rgb(49, 97, 169);
+            --bg-light: #fafafa;
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: #333;
+            margin: 0;
+        }
+
+        p,
+        li {
+            font-size: 1.8rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .header {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3.6rem;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .header p {
+            font-size: 2rem;
+            color: #e0e7ff;
+            margin-top: 1rem;
+        }
+
+
+        .card-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 4rem;
+            margin-top: 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--dark-blue);
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-top: 4rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 2.2rem;
+            margin-top: 2.5rem;
+            color: #1a1a1a;
+        }
+
+        label {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            font-size: 1.6rem;
+            padding: 1.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #1a1a1a;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #e5bb00;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info-box {
+            background-color: #eef4fc;
+            border-left: 4px solid var(--dark-blue);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 1.6rem;
+        }
+
+        .bloqueado {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1.5rem;
+            border-radius: 4px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 2rem;
+        }
+
+        .figure-caption {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 4rem;
+        }
+
+        .figure-container {
+            margin: 4rem 0;
+            text-align: center;
+            background-color: white;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .exercise-box {
+            background-color: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 2.5rem;
+            margin: 4rem 0;
+            border-radius: 4px;
+        }
+
+        .exercise-box h3 {
+            margin-top: 0;
+            color: #0369a1;
+            font-size: 2.4rem;
+        }
+
+        .alternativas {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 2rem;
+        }
+
+        .alternativas li {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .alternativas li:hover {
+            background-color: #f0f9ff;
+            border-color: #7dd3fc;
+            transform: translateX(5px);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            padding: 2rem;
+            margin-top: 2.5rem;
+            border-radius: 4px;
+        }
+
+        .solution-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Estilos da Animação da Onda Eletromagnética e Fenômenos Ondulatórios */
+        .animacao-box {
+            text-align: center;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin: 4rem 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .animacao-title {
+            font-weight: bold;
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        canvas {
+            border: 1px solid #dcdcdc;
+            background-color: #fafafa;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .animation-source {
+            font-size: 1.4rem;
+            color: #666;
+            margin-top: 1.5rem;
+            font-style: italic;
+        }
+
+        .legend {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            font-size: 1.6rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Estilos do Painel de Controle */
+        .controls-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 1.6rem;
+        }
+
+        input[type=range] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .freq-display {
+            font-weight: bold;
+            color: var(--dark-blue);
+            min-width: 60px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <header class="header">
+        <h1>Encontro 3: Reflexão Múltipla</h1>
+        <p>Associação de Espelhos Planos e a Óptica do Caleidoscópio</p>
+    </header>
+
+    <main class="container">
+
+        <section id="tela-problematizacao" class="card-panel">
+            <h1>Problematização Inicial</h1>
+            <p>Em situações do cotidiano, como ao entrarmos em um elevador com espelhos em paredes opostas ou em um
+                provador de roupas, frequentemente observamos a formação de um intrigante "túnel" visual contendo
+                inúmeras cópias de nós mesmos. Com base nos princípios da óptica geométrica estudados, explique como a
+                variação do ângulo na associação entre dois espelhos planos determina a quantidade de imagens formadas.
+                Em sua resposta, justifique fisicamente o que ocorre com essas múltiplas reflexões quando o ângulo entre
+                os espelhos tende a zero (tornando-se paralelos) e correlacione esse fenômeno com a ilusão de
+                profundidade gerada nesses ambientes e com a base de funcionamento da simetria de um caleidoscópio.</p>
+
+            {% if resposta.prob_respondida %}
+            <div class="bloqueado">🔒 Questão enviada. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="avancarParaConteudoSemSalvar()">Avançar para o Conteúdo</button>
+            {% else %}
+            <form onsubmit="avancarParaConteudo(event)">
+                <label for="resposta-prob" style="font-weight: 700; color: var(--dark-blue);">Apresente as suas
+                    hipóteses e conhecimentos prévios sobre o fenômeno das reflexões sucessivas:</label>
+                <textarea id="resposta-prob" required
+                    placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Iniciar Estudo</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <section id="tela-conteudo" class="card-panel hidden">
+
+            <div class="info-box">
+                <strong>Público-Alvo:</strong> 2º ano do Ensino Médio | <strong>Duração Estimada:</strong> 2 aulas
+                (100 minutos)<br>
+                <strong>Objetivos de Aprendizagem:</strong> Quantificar o número exato de imagens formadas pela
+                associação angular de dois espelhos planos, analisar a simetria das múltiplas reflexões e aplicar esses
+                princípios físicos na construção de um caleidoscópio óptico caseiro.<br>
+                <strong>Recursos Didáticos Estratégicos:</strong> Dois espelhos planos por grupo de trabalho,
+                transferidores angulares impressos, objetos de teste pequenos (moedas, borrachas), réguas transparentes
+                de acrílico, papel cartão preto e fita adesiva.<br>
+            </div>
+
+
+            <h2>Momento 1: Associação de Espelhos Planos e Quantidade de Imagens Formadas</h2>
+            <p>A associação de espelhos planos é uma aplicação direta dos princípios da óptica geométrica em conjunta
+                com o princípio da múltipla reflexão da luz. Nesse sentido, Halliday e et. Al (2013) explicam que a
+                múltipla reflexão da luz decorre do fato de cada imagem constituir um novo “objeto” para o conjunto de
+                espelhos, assim como, a depender do ângulo entre os dois espelhos, é produzido um espelho imagem
+                refletido dentro do conjunto e este, por sua vez, forma novas imagens, o que explica situações com um
+                elevado número de imagens do mesmo objeto.</p>
+
+            <p>O número de imagens formadas, se relaciona diretamente com o ângulo de associação entre os espelhos, ora,
+                entre 0 e 180&deg;, situações em que ocorrem a formação de pelo menos uma imagem completa e nítida, é
+                possível calcular a quantidade de imagens de posse da equação abaixo:</p>
+
+            <div
+                style="background-color: #eef4fc; border: 2px solid #1e3a8a; border-radius: 8px; padding: 2.5rem; text-align: center; margin: 3rem 0; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                <span style="font-size: 3.2rem; font-weight: 700; color: #1e3a8a; letter-spacing: 2px;">
+                    <i>N</i> = (360&deg; / &theta;) - 1
+                </span>
+            </div>
+
+            <p>Onde <i>N</i> é o número de imagens e &theta; é o ângulo entre os espelhos. Desse modo, para ângulos
+                menores, tem-se um maior número de imagens sendo formados, para 180&deg; forma-se apenas 1 imagem
+                completa e conforme o ângulo vai diminuindo, ocorre o aumento do número de imagens formados.</p>
+
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 3.1: Multiplicidade de Imagens em Espelhos Angulares</p>
+                <canvas id="canvas-associacao-dinamica"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-angulo-ass">Ângulo de Abertura (<i>&alpha;</i>):</label>
+                        <input type="range" id="slider-angulo-ass" min="0" max="8" step="1" value="6">
+                        <span id="valor-angulo-ass" class="value-display">90°</span>
+                    </div>
+                </div>
+
+                <div class="info-box" style="width: 100%; box-sizing: border-box; margin-top: 2rem;">
+                    <p>Análise de Dados em Tempo Real:</p>
+                    <ul style="font-size: 1.6rem; margin-top: 1rem;">
+                        <li>Divisão da Circunferência (360 / <i>&alpha;</i>): <span id="quociente-ass"
+                                style="font-weight: 700; color: #1e3a8a;">4.00</span></li>
+                        <li>Número de Imagens Conjugadas (<i>N</i>): <span id="num-imagens-ass"
+                                style="font-weight: 700; color: #22c55e;">3</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 3.1: Função Polinomial na Associação Angular</h3>
+                <p>Em um experimento didático em laboratório, dois espelhos planos padronizados encontram-se
+                    perfeitamente acoplados por intermédio de uma dobradiça mecânica.</p>
+                <p>O ângulo interno formado pela interceptação intersecional dos planos geométricos polidos dos dois
+                    espelhos é rigorosamente aferido no valor preciso de 60&deg; sexagesimais.</p>
+                <p>Qual é, algebricamente resolvido, o valor estatístico do número global das imagens individualizadas
+                    deste corpo, formadas intrinsecamente pela multiplicidade do fenômeno reflexivo encadeado?</p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">a) Serão conjugadas 3 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">b) Serão conjugadas 4 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', true, 1)">c) Serão conjugadas 5 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">d) Serão conjugadas 6 imagens
+                        geométricas iteradas no campo visual local.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-1">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Algoritmo de Resolução Formular e Visual</h4>
+
+                    <p>Sabe-se postulatoriamente que a totalidade quantitativa das imagens virtuais conjugadas
+                        materializa-se pela fração divisionista descontada a matriz corpórea do próprio corpo isolado (o
+                        elemento referenciado por "-1" na equação).</p>
+
+                    <canvas id="canvas-associacao-espelhos"
+                        style="width: 100%; max-width: 800px; height: 400px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; margin: 2.5rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+
+                    <p>A representação gráfica ilustra o objeto posicionado no plano bissetor de dois espelhos angulados
+                        a 60&deg;. A simetria radial resulta na formação exata de 5 imagens virtuais conjugadas
+                        sucessivamente, preenchendo 6 posições equidistantes sobre a circunferência de referência
+                        geométrica.</p>
+
+                    <div class="math-box" style="margin: 1.5rem 0;">
+                        <i>N</i> = (360&deg; / 60&deg;) - 1<br>
+                        <i>N</i> = 6 - 1<br>
+                        <i>N</i> = 5 imagens
+                    </div>
+                    <p style="color: #166534; font-weight: 700; font-size: 1.8rem;">O gabarito definitivo referenciado
+                        assenta-se na alternativa C.</p>
+                </div>
+            </div>
+
+
+            <div class="roteiro-box">
+                <h3>Materiais Necessários</h3>
+                <p>Os materiais necessários para a realização do experimento foram selecionados considerando critérios
+                    de acessibilidade, baixo custo, facilidade de manuseio por estudantes do Ensino Médio e capacidade
+                    de demonstrar os princípios ópticos. A Figura abaixo ilustra o conjunto completo antes da montagem.
+                </p>
+
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 3.1: Conjunto de materiais para realização do experimento,
+                        incluindo os dois espelhos planos retangulares, transferidor, neste caso, impresso, além de
+                        objetos pequenos para formar as imagens.
+                    </p>
+                    <img src="{% static 'img/img019.png' %}" alt="Comparação entre reflexão especular e difusa"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+                </div>
+
+
+                <ul class="content-list">
+                    <li><strong>Elementos refletores:</strong> Dois Espelhos Planos retangulares para melhorar a
+                        associação entre eles em diferentes configurações;</li>
+                    <li><strong>Medidor do ângulo entre espelhos:</strong> Transferidor de ângulos (pode ser impresso),
+                        para medir os ângulos entre 0 e 180&deg;, para que os estudantes visualizem a quantidade de
+                        imagens em cada situação;</li>
+                    <li><strong>Objeto que sofrerá a reflexão nos espelhos:</strong> Objetos pequenos (Apontador,
+                        Borracha, mini globo), que ficarão posicionados entre os espelhos e formarão imagem/imagens;
+                    </li>
+                    <li><strong>Espelhos planos:</strong> 02 espelhos planos de dimensões aproximadas 10 cm &times; 15
+                        cm (podem ser adquiridos em lojas de materiais de construção ou reaproveitados de espelhos de
+                        bolso);</li>
+                    <li><strong>Transferidor:</strong> 01 transferidor impresso em papel sulfite ou cartolina, com
+                        escala angular de 0&deg; a 180&deg;, mantendo as dimensões reais do instrumento original
+                        (diâmetro de aproximadamente 10 cm);</li>
+                    <li><strong>Objeto de teste:</strong> 01 objeto pequeno e de fácil visualização, podendo ser uma
+                        borracha escolar, um apontador de lápis colorido, um batom, um corretivo líquido ou um apagador
+                        de quadro miniaturizado;</li>
+                    <li><strong>Base de apoio:</strong> 01 folha de papel sulfite A4 ou cartolina branca para servir
+                        como superfície de observação e marcação;</li>
+                    <li><strong>Fita adesiva:</strong> Fita adesiva transparente ou fita crepe para fixação do
+                        transferidor à base de apoio;</li>
+                    <li><strong>Material de registro:</strong> Câmera fotográfica de celular ou máquina digital para
+                        documentação das configurações experimentais.</li>
+                </ul>
+            </div>
+
+            <div class="roteiro-box"
+                style="border-left-color: #3b82f6; border-color: #bfdbfe; background-color: #f0f9ff;">
+                <h2 style="color: #0369a1; border-bottom-color: #bae6fd;">Procedimentos de Montagem e Execução</h2>
+                <p>O experimento se caracteriza por ser de fácil execução para estudantes de nível médio, não exigindo
+                    montagens sofisticadas e elevado conhecimento técnico. O procedimento inicial é destacar os espelhos
+                    das molduras, para propiciar a associação entre eles. Após isso, os espelhos devem ser associados
+                    nos respectivos ângulos de inclinação com auxílio de um transferidor. Neste caso, até para diminuir
+                    os custos, é aconselhável utilizar um transferidor de ângulos impresso, de 0-180&deg;
+                    (semicircunferência), mantendo as dimensões reais no momento da impressão.</p>
+
+                <p>Em seguida, o experimento foi estruturado em etapas sequenciais, permitindo aos estudantes a
+                    manipulação direta dos componentes ópticos e a observação sistemática dos fenômenos de reflexão
+                    múltipla.</p>
+
+                <h3 style="color: var(--dark-blue); margin-top: 3rem;">Etapa 1: Preparação do Sistema de Medição Angular
+                </h3>
+                <ul class="content-list">
+                    <li>Fixe o transferidor impresso sobre a folha de papel sulfite ou cartolina branca utilizando
+                        pequenos pedaços de fita adesiva nos cantos, garantindo que o instrumento permaneça plano e
+                        imóvel durante o experimento.</li>
+                    <li>Posicione a folha sobre uma superfície horizontal e bem iluminada, preferencialmente com luz
+                        natural difusa ou iluminação artificial uniforme, evitando sombras que possam prejudicar a
+                        visualização das imagens.</li>
+                    <li>Identifique o ponto central do transferidor (vértice da escala angular), que será o ponto de
+                        convergência das arestas inferiores dos espelhos planos.</li>
+                </ul>
+
+                <h3 style="color: var(--dark-blue); margin-top: 3rem;">Etapa 2: Montagem do Sistema de Espelhos
+                    Angulares</h3>
+                <ul class="content-list">
+                    <li>Posicione os dois espelhos planos verticalmente sobre o transferidor, de modo que suas arestas
+                        inferiores se encontrem exatamente no ponto central (vértice) do transferidor.</li>
+                    <li>Mantenha os espelhos perpendiculares à superfície da mesa, formando um "V" invertido. As faces
+                        refletoras devem estar voltadas para o interior do ângulo formado.</li>
+                    <li>Ajuste inicialmente os espelhos de forma que formem um ângulo de 90&deg; entre si, utilizando as
+                        marcações do transferidor como referência para o alinhamento preciso.</li>
+                </ul>
+
+                <h3 style="color: var(--dark-blue); margin-top: 3rem;">Etapa 3: Posicionamento do Objeto e Observação
+                    Inicial</h3>
+                <ul class="content-list">
+                    <li>Coloque o objeto de teste (borracha, apontador ou outro item escolhido) no espaço interno entre
+                        os dois espelhos, aproximadamente no centro da região delimitada por eles.</li>
+                    <li>Posicione-se de modo a visualizar simultaneamente o objeto real e suas imagens refletidas nos
+                        espelhos. Observe atentamente o padrão de imagens formado.</li>
+                    <li>Conte cuidadosamente o número total de imagens visíveis, diferenciando o objeto real das imagens
+                        virtuais geradas pelas reflexões.</li>
+                    <li>Registre fotograficamente a configuração, capturando a disposição dos espelhos, o objeto e as
+                        imagens formadas. Esta documentação será essencial para análise posterior.</li>
+                </ul>
+
+                <h3 style="color: var(--dark-blue); margin-top: 3rem;">Etapa 4: Variação Sistemática do Ângulo entre os
+                    Espelhos</h3>
+                <p>Para investigar a relação entre o ângulo formado pelos espelhos e o número de imagens geradas,
+                    realize as seguintes configurações angulares:</p>
+
+                <p><strong>Configuração 1: &theta; = 180&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Afaste os espelhos até que fiquem praticamente paralelos, formando um ângulo de 180&deg; entre
+                        suas faces refletoras.</li>
+                    <li>Observe e conte o número de imagens formadas. Nesta configuração, o sistema comporta-se
+                        essencialmente como um único espelho plano.</li>
+                    <li>Registre fotograficamente a observação.</li>
+                </ul>
+                <p>A Figura abaixo ilustra a configuração experimental com os espelhos posicionados a 180&deg;.<br>
+
+
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 3.2: Configuração experimental com espelhos planos associados a
+                        180&deg;, demonstrando a formação de múltiplas imagens do objeto
+                        posicionado entre eles.
+                    </p>
+                    <img src="{% static 'img/img020.png' %}" alt="Comparação entre reflexão especular e difusa"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+                </div>
+
+
+                <p style="margin-top: 2rem;"><strong>Configuração 2: &theta; = 120&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Ajuste os espelhos para formar um ângulo de 120&deg;, utilizando o transferidor como guia.</li>
+                    <li>Conte o número de imagens formadas: <i>N</i> = (360&deg; / 120&deg;) - 1 = 2 imagens.</li>
+                    <li>Observe a disposição espacial das imagens e registre fotograficamente.</li>
+                </ul>
+
+                <p style="margin-top: 2rem;"><strong>Configuração 3: &theta; = 90&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Posicione os espelhos formando um ângulo reto (90&deg;).</li>
+                    <li>Conte as imagens formadas: <i>N</i> = (360&deg; / 90&deg;) - 1 = 3 imagens.</li>
+                    <li>Note a simetria do padrão formado e registre a configuração.</li>
+                </ul>
+                <p>A Figura abaixo ilustra a configuração
+                    experimental com os espelhos posicionados a 90&deg;.<br>
+
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 3.3: Configuração experimental com
+                        espelhos planos associados a 90&deg;, demonstrando a formação de múltiplas imagens do objeto
+                        posicionado entre eles.
+                    </p>
+                    <img src="{% static 'img/img021.png' %}" alt="Comparação entre reflexão especular e difusa"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+                </div>
+
+
+                <p style="margin-top: 2rem;"><strong>Configuração 4: &theta; = 72&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Ajuste os espelhos para um ângulo de 72&deg;.</li>
+                    <li>Conte as imagens: <i>N</i> = (360&deg; / 72&deg;) - 1 = 4 imagens.</li>
+                    <li>Observe o aumento progressivo do número de imagens à medida que o ângulo diminui.</li>
+                    <li>Registre fotograficamente.</li>
+                </ul>
+
+                <p style="margin-top: 2rem;"><strong>Configuração 5: &theta; = 60&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Posicione os espelhos formando um ângulo de 60&deg;.</li>
+                    <li>Conte as imagens formadas: <i>N</i> = (360&deg; / 60&deg;) - 1 = 5 imagens.</li>
+                    <li>Observe o padrão hexagonal característico desta configuração (mesma utilizada em
+                        caleidoscópios).</li>
+                    <li>Registre a configuração.</li>
+                </ul>
+
+                <p style="margin-top: 2rem;"><strong>Configuração 6: &theta; = 45&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Ajuste os espelhos para um ângulo de 45&deg;.</li>
+                    <li>Conte as imagens: <i>N</i> = (360&deg; / 45&deg;) - 1 = 7 imagens.</li>
+                    <li>Observe a densidade crescente de imagens no campo visual.</li>
+                    <li>Registre fotograficamente.</li>
+                </ul>
+
+                <p style="margin-top: 2rem;"><strong>Configuração 7: &theta; = 30&deg;</strong></p>
+                <ul class="content-list">
+                    <li>Posicione os espelhos com ângulo de 30&deg;.</li>
+                    <li>Conte as imagens formadas: <i>N</i> = (360&deg; / 30&deg;) - 1 = 11 imagens.</li>
+                    <li>Note a complexidade do padrão formado e registre a observação.</li>
+                </ul>
+                <p>A Figura abaixo ilustra a configuração experimental com os espelhos posicionados a 30&deg;.<br>
+
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 3.4: Configuração experimental com espelhos planos associados a
+                        30&deg;, demonstrando a formação
+                        de múltiplas imagens do objeto posicionado entre eles.
+                    </p>
+                    <img src="{% static 'img/img022.png' %}" alt="Comparação entre reflexão especular e difusa"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+                </div>
+
+
+
+                <h3 style="color: var(--dark-blue); margin-top: 4rem;">Etapa 5: Organização e Tabulação dos Dados</h3>
+                <ul class="content-list">
+                    <li>Organize os dados coletados em uma tabela, relacionando o ângulo entre os espelhos (&theta;) com
+                        o número de imagens observadas (N observado) e o número de imagens previsto teoricamente (N
+                        teórico).</li>
+                    <li>Compare os valores observados experimentalmente com os valores calculados pela fórmula <i>N</i>
+                        = (360&deg; / &theta;) - 1.</li>
+                    <li>Observe eventuais discrepâncias entre os valores teóricos e experimentais, considerando
+                        possíveis fontes de erro, como imprecisões no ajuste angular, limitações do campo visual ou
+                        imperfeições nas superfícies refletoras.</li>
+                </ul>
+
+                <p>A Tabela abaixo sintetiza os resultados esperados para cada configuração angular.</p>
+
+                <p class="figure-caption"
+                    style="text-align: left; padding: 0; color: var(--text-dark); font-weight: bold; font-style: normal;">
+                    Tabela 3.1 – Relação entre o ângulo formado pelos espelhos planos e o número de imagens formadas.
+                </p>
+                <div style="overflow-x: auto; margin-top: 1rem; margin-bottom: 3rem;">
+                    <table
+                        style="width: 100%; border-collapse: collapse; font-size: 1.7rem; text-align: center; background-color: var(--white);">
+                        <thead>
+                            <tr style="background-color: var(--dark-blue); color: var(--white);">
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);">Ângulo (&theta;)</th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);"><i>N</i> teórico
+                                    (360&deg;/&theta; - 1)</th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);"><i>N</i> observado
+                                </th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);">Observações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">180&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">1</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">120&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">2</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">90&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">3</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">72&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">4</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">60&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">5</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">45&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">7</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue);">30&deg;</td>
+                                <td style="border: 1px solid var(--border-blue);">11</td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                                <td style="border: 1px solid var(--border-blue);"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="figure-caption" style="text-align: left; padding: 0; margin-top: -2rem;">Fonte: Elaboração
+                    própria, 2026.</p>
+            </div>
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 3.2: Registro Empírico das Imagens Formadas</h3>
+                <p>Após manipular os espelhos físicos em sua bancada, registre na tabela abaixo a quantidade de imagens
+                    que você observou a olho nu para cada ângulo, bem como qualquer anomalia ou detalhe percebido (ex:
+                    imagem borrada, sobreposição, dificuldade de contagem devido à espessura do vidro).</p>
+                <p>Ao finalizar, salve a tabela para registrar seus dados experimentais no sistema.</p>
+
+                <p class="figure-caption"
+                    style="text-align: left; padding: 0; color: var(--text-dark); font-weight: bold; font-style: normal; margin-top: 3rem;">
+                    Tabela 3.1 – Relação entre o ângulo formado pelos espelhos planos e o número de imagens formadas.
+                </p>
+
+                <div style="overflow-x: auto; margin-top: 1rem; margin-bottom: 2rem;">
+                    <table
+                        style="width: 100%; border-collapse: collapse; font-size: 1.7rem; text-align: center; background-color: var(--white);">
+                        <thead>
+                            <tr style="background-color: var(--dark-blue); color: var(--white);">
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);">Ângulo (&theta;)</th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue);"><i>N</i> teórico
+                                    (360&deg;/&theta; - 1)</th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue); width: 20%;"><i>N</i>
+                                    observado</th>
+                                <th style="padding: 1.2rem; border: 1px solid var(--border-blue); width: 40%;">
+                                    Observações Visuais</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    180&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">1</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_180"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_180"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    120&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">2</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_120"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_120"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    90&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">3</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_90"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_90"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    72&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">4</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_72"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_72"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    60&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">5</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_60"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_60"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr style="background-color: var(--bg-light);">
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    45&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">7</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_45"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_45"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 1.2rem; border: 1px solid var(--border-blue); font-weight: 600;">
+                                    30&deg;</td>
+                                <td style="border: 1px solid var(--border-blue); color: #64748b;">11</td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="number"
+                                        id="obs_30"
+                                        style="width: 100%; text-align: center; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Qtd"></td>
+                                <td style="border: 1px solid var(--border-blue); padding: 0.5rem;"><input type="text"
+                                        id="desc_30"
+                                        style="width: 100%; font-size: 1.6rem; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box;"
+                                        placeholder="Descreva..."></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button type="button" class="btn" id="btn-salvar-tabela"
+                    onclick="salvarTabelaExperimental(this)">Submeter Dados Experimentais</button>
+
+                <div class="solution-box" id="res-tabela-empirica">
+                    <h4
+                        style="margin-top:0; color:#166534; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Dados Arquivados com Sucesso!</h4>
+                    <p>O seu laudo laboratorial foi gravado no banco de dados. Lembre-se de que as distorções
+                        perceptivas e erros de contagem nos ângulos mais agudos (como 30&deg;) são comuns devido à
+                        sobreposição imposta pela espessura do vidro dos espelhos.</p>
+                </div>
+            </div>
+
+
+
+            <div class="info-box">
+                <h3 style="margin-top: 0; margin-bottom: 1rem;">Orientações Pedagógicas para Condução do Experimento</h3>
+                <p>Durante a realização do experimento, recomenda-se que o professor observe os seguintes aspectos
+                    metodológicos:</p>
+                <ul class="content-list" style="margin-top: 1rem;">
+                    <li><strong>Organização dos estudantes:</strong> Organize a turma em grupos de 3 a 4 alunos,
+                        garantindo que todos tenham oportunidade de manipular os espelhos e realizar as observações.
+                    </li>
+                    <li><strong>Tempo estimado:</strong> Reserve aproximadamente 50 minutos para a execução completa do
+                        experimento, incluindo montagem, observações, registro fotográfico e discussão dos resultados.
+                    </li>
+                    <li><strong>Cuidados experimentais:</strong> Oriente os estudantes sobre o manuseio cuidadoso dos
+                        espelhos para evitar acidentes com bordas cortantes. Caso os espelhos possuam arestas vivas,
+                        recomenda-se o uso de fita adesiva nas bordas para proteção.</li>
+                    <li><strong>Iluminação adequada:</strong> Certifique-se de que o ambiente experimental está bem
+                        iluminado, preferencialmente com luz natural ou artificial difusa, evitando reflexos indesejados
+                        que possam dificultar a contagem das imagens.</li>
+                    <li><strong>Precisão angular:</strong> Enfatize a importância do posicionamento preciso dos espelhos
+                        nos ângulos especificados, utilizando o transferidor como ferramenta de medição. Pequenos
+                        desvios angulares podem resultar em discrepâncias entre os valores teóricos e observados.</li>
+                    <li><strong>Estímulo à observação criteriosa:</strong> Incentive os estudantes a distinguirem
+                        claramente entre o objeto real e suas imagens virtuais, evitando contagens duplicadas ou
+                        omissões.</li>
+                    <li><strong>Discussão dos resultados:</strong> Ao final do experimento, promova uma discussão
+                        coletiva sobre a relação matemática observada entre o ângulo e o número de imagens,
+                        contextualizando os fenômenos ópticos com aplicações tecnológicas cotidianas.</li>
+                </ul>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Questões Norteadoras para Discussão</h3>
+                <p>Para aprofundar a compreensão dos fenômenos observados, sugere-se que os estudantes reflitam sobre as
+                    seguintes questões:</p>
+                <ul class="content-list">
+                    <li>Como o número de imagens formadas varia quando o ângulo entre os espelhos diminui? Existe uma
+                        relação matemática que descreve esse comportamento?</li>
+                    <li>O que aconteceria se os espelhos formassem um ângulo que não fosse divisor exato de 360&deg;?
+                        Por exemplo, 50&deg; ou 80&deg;?</li>
+                    <li>Por que as imagens formadas em espelhos angulares são sempre virtuais, direitas e do mesmo
+                        tamanho do objeto?</li>
+                    <li>Quais aplicações práticas utilizam o princípio da reflexão múltipla em espelhos associados
+                        angularmente?</li>
+                    <li>Como a qualidade das superfícies refletoras influencia a nitidez das imagens observadas?</li>
+                </ul>
+            </div>
+
+            <p>Ao final do experimento, espera-se que os estudantes tenham consolidado a compreensão da relação
+                inversamente proporcional entre o ângulo formado pelos espelhos planos e o número de imagens geradas,
+                aplicando corretamente a fórmula <i>N</i> = (360&deg; / &theta;) - 1 para prever quantitativamente o
+                número de imagens em diferentes configurações angulares. Além disso, os estudantes devem reconhecer as
+                limitações da fórmula quando o ângulo não é divisor exato de 360&deg;, compreendendo que, nesses casos,
+                podem ocorrer imagens parcialmente formadas ou sobreposições que dificultam a contagem precisa.</p>
+
+            <p>A atividade experimental também visa desenvolver habilidades de observação sistemática, registro
+                organizado de dados e análise crítica dos resultados obtidos, estabelecendo conexões entre os conceitos
+                teóricos de reflexão da luz estudados previamente e os fenômenos observáveis em situações práticas.
+                Dessa forma, o experimento contribui para a construção de uma aprendizagem significativa, na qual os
+                estudantes não apenas memorizam fórmulas, mas compreendem os princípios físicos subjacentes e suas
+                aplicações em contextos reais.</p>
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 3.3: Ilusionismo Teatral (O Problema das Bailarinas)</h3>
+                <p>Na dramaturgia cênica e coreográfica, recursos ópticos muitas vezes viabilizam a mitigação de
+                    orçamentos reduzidos. Um produtor executivo exige que um plano cinemático simule um salão apinhado
+                    com um número vultuoso e total de <strong>24 bailarinas</strong> em cena. Contudo, o elenco humano
+                    presencial no dia das filmagens comporta física e materialmente somente <strong>três (3) atrizes
+                        profissionais dançarinas</strong>.</p>
+
+                <img src="{% static 'img/bailarinas.png' %}" alt="bailarinas"
+                    style="width: 40%; height: auto; float: left; margin: 0 2rem 1rem 0; border-radius: 8px;">
+
+                <p>Inteligente e sagaz perante o manual de física básica, o engenheiro diretor do palco posiciona no
+                    proscênio e nas coxias dois vastos painéis espelhados lisos para multiplicar virtualmente as
+                    atrizes.</p>
+
+                <p><strong>Efetuando as deduções matemáticas regressivas das variáveis conhecidas do problema, qual é a
+                        medida do ângulo exato que os espelhos em questão devem formar entre as suas molduras para
+                        resolver a demanda fotográfica da cena de balé?</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">a) O ângulo entre os espelhos
+                        deve ser de 30°.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', true, 3)">b) O ângulo entre os espelhos deve
+                        ser de 45°.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">c) O ângulo entre os espelhos
+                        deve ser de 50°.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">d) O ângulo entre os espelhos
+                        deve ser de 60°.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-3">
+                    <h4
+                        style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Resolução Passo a Passo
+                    </h4>
+                    <p>O processo de resolução do problema envolve as seguintes etapas analíticas:</p>
+                    <ol style="font-size: 1.7rem; margin-bottom: 2rem; padding-left: 2.5rem; line-height: 1.6;">
+                        <li style="margin-bottom: 1rem;">A cena completa deve exibir o somatório dos objetos reais e das
+                            imagens virtuais. O total desejado é de 24 bailarinas.</li>
+                        <li style="margin-bottom: 1rem;">Subtrai-se primeiramente a quantidade de atrizes reais
+                            presentes no palco, que corresponde a 3.</li>
+                        <li style="margin-bottom: 1rem;">O valor restante resulta exclusivamente dos reflexos gerados
+                            pelos espelhos: 24 bailarinas no total &minus; 3 atrizes reais = <strong>21 imagens
+                                virtuais</strong> captadas pela câmera.</li>
+                        <li style="margin-bottom: 1rem;">Divide-se o total de imagens virtuais pelo número de atrizes
+                            para determinar quantas imagens cada uma forma individualmente: 21 imagens / 3 atrizes =
+                            <strong>7 imagens geradas por cada bailarina</strong>. Constata-se que o fator <i>N</i> da
+                            equação de associação angular é igual a 7.
+                        </li>
+                    </ol>
+                    <p>Substitui-se o valor numérico encontrado na equação geral para isolar e determinar o ângulo de
+                        associação (&alpha;):</p>
+                    <div
+                        style="background:var(--white); padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:2rem; font-weight:bold; margin: 1.5rem 0; border-radius: 4px; color: var(--dark-blue);">
+                        7 = (360&deg; / &alpha;) &minus; 1 <br>
+                        7 + 1 = 360&deg; / &alpha; <br>
+                        8 = 360&deg; / &alpha; <br>
+                        &alpha; = 360&deg; / 8 <br>
+                        &alpha; = 45&deg;<br>
+                    </div>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">
+                        Conclui-se que o diretor instalou os painéis reflexivos formando um ângulo de 45&deg;. A
+                        alternativa correta é a letra B.
+                    </p>
+                </div>
+            </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <h2>Momento 2: Caleidoscópio Óptico</h2>
+            <p>O caleidoscópio óptico é um instrumento que exemplifica os princípios da óptica geométrica,
+                especificamente a reflexão múltipla da luz em superfícies espelhadas dispostas angularmente. A
+                configuração adotada neste protocolo consiste em um prisma triangular equilátero, no qual três
+                superfícies reflexivas são unidas por suas arestas longitudinais.</p>
+            <p>O funcionamento do caleidoscópio fundamenta-se na Lei da Reflexão, segundo a qual o ângulo de incidência
+                (&theta;<sub>i</sub>) de um raio de luz sobre uma superfície reflexiva é igual ao ângulo de reflexão
+                (&theta;<sub>r</sub>), ambos medidos em relação à normal da superfície (&theta;<sub>i</sub> =
+                &theta;<sub>r</sub>).</p>
+            <p>Quando duas superfícies reflexivas planas são posicionadas formando um ângulo &theta; entre si, um objeto
+                colocado entre elas terá suas imagens replicadas por meio de múltiplas reflexões. O número total de
+                imagens (<i>N</i>) formadas pode ser calculado pela fórmula clássica para espelhos angulares, válida
+                quando o ângulo é divisor de 360&deg;:</p>
+
+            <div class="math-box">
+                <i>N</i> = (360&deg; / &theta;) - 1
+            </div>
+
+            <p>Neste experimento, o ângulo interno &theta; entre as faces reflexivas é de 60&deg; (configuração de
+                triângulo equilátero), resultando em:</p>
+
+            <div class="math-box">
+                <i>N</i> = (360&deg; / 60&deg;) - 1 = 5
+            </div>
+
+            <p>Assim, cada objeto real posicionado na extremidade do instrumento gera 5 imagens virtuais, totalizando 6
+                elementos visíveis (1 objeto + 5 imagens) organizados em um padrão hexagonal simétrico. Esta célula
+                hexagonal é replicada em todo o campo visual devido à continuidade das faces reflexivas.</p>
+
+            <!-- aqui aqui -->
+            <div class="figure-container">
+                <p class="figure-caption">Figura 3.5: Células hexagonais replicadas em todo o campo visual devido à
+                    continuidade das faces reflexivas.
+                </p>
+                <canvas id="canvas-caleidoscopio-triangular"
+                    style="width: 100%; max-width: 800px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin: 2rem 0; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+                <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+            </div>
+
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const canvas = document.getElementById('canvas-caleidoscopio-triangular');
+                    if (!canvas) return;
+
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 800;
+                    canvas.height = 600;
+
+                    // Parâmetros dimensionais do espelho
+                    const lado = 160;
+                    const cx = canvas.width / 2;
+                    const cy = canvas.height / 2;
+
+                    // Cálculo dos vértices do triângulo equilátero central
+                    const R = lado * Math.sqrt(3) / 3; // Raio da circunferência circunscrita
+                    const v1 = { x: cx, y: cy - R }; // Vértice superior
+                    const v2 = { x: cx - lado / 2, y: cy + R / 2 }; // Vértice inferior esquerdo
+                    const v3 = { x: cx + lado / 2, y: cy + R / 2 }; // Vértice inferior direito
+
+                    // Vetores base para a geração da malha triangular infinita (Lattice)
+                    const ux = lado;
+                    const uy = 0;
+                    const vx = lado / 2;
+                    const vy = -lado * Math.sqrt(3) / 2;
+
+                    // Ponto base da malha de translação
+                    const bx = v2.x;
+                    const by = v2.y;
+
+                    // Limpa o plano de desenho
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    const limiteIteracoes = 4; // Define o alcance da renderização
+                    const raioVisivel = 320; // Raio máximo de plotagem para simular desbotamento
+
+                    // 1. Renderização das linhas tracejadas da malha virtual
+                    ctx.strokeStyle = '#94a3b8'; // Cor cinza para as linhas virtuais
+                    ctx.setLineDash([5, 5]); // Padrão de tracejado
+                    ctx.lineWidth = 1;
+
+                    for (let i = -limiteIteracoes; i <= limiteIteracoes; i++) {
+                        for (let j = -limiteIteracoes; j <= limiteIteracoes; j++) {
+                            // Vértices do paralelogramo base para a iteração atual
+                            const p00 = { x: bx + i * ux + j * vx, y: by + i * uy + j * vy };
+                            const p10 = { x: bx + (i + 1) * ux + j * vx, y: by + (i + 1) * uy + j * vy };
+                            const p01 = { x: bx + i * ux + (j + 1) * vx, y: by + i * uy + (j + 1) * vy };
+
+                            // Função auxiliar para desenhar segmentos com opacidade calculada pela distância
+                            function desenharSegmentoTracejado(pA, pB) {
+                                const distA = Math.hypot(pA.x - cx, pA.y - cy);
+                                const distB = Math.hypot(pB.x - cx, pB.y - cy);
+
+                                if (distA < raioVisivel || distB < raioVisivel) {
+                                    const opacidade = Math.max(0, 1 - (Math.min(distA, distB) / raioVisivel));
+                                    ctx.beginPath();
+                                    ctx.moveTo(pA.x, pA.y);
+                                    ctx.lineTo(pB.x, pB.y);
+                                    ctx.strokeStyle = `rgba(148, 163, 184, ${opacidade})`;
+                                    ctx.stroke();
+                                }
+                            }
+
+                            // Desenha as três arestas únicas por célula da malha, prevenindo sobreposição
+                            desenharSegmentoTracejado(p00, p10); // Arestas horizontais
+                            desenharSegmentoTracejado(p00, p01); // Arestas diagonais (direção 1)
+                            desenharSegmentoTracejado(p10, p01); // Arestas diagonais (direção 2)
+                        }
+                    }
+
+                    ctx.setLineDash([]); // Restaura o estilo de linha contínua para os demais elementos
+
+                    // Matriz para armazenar as imagens antes da numeração
+                    const imagensVirtuais = [];
+
+                    // 2. Renderização iterativa das imagens conjugadas (Nós e Baricentros)
+                    for (let i = -limiteIteracoes; i <= limiteIteracoes; i++) {
+                        for (let j = -limiteIteracoes; j <= limiteIteracoes; j++) {
+
+                            const px = bx + i * ux + j * vx;
+                            const py = by + i * uy + j * vy;
+
+                            // Coordenadas das imagens do objeto central
+                            const c1x = px + (ux + vx) / 3;
+                            const c1y = py + (uy + vy) / 3;
+                            const c2x = px + 2 * (ux + vx) / 3;
+                            const c2y = py + 2 * (uy + vy) / 3;
+
+                            const distP = Math.hypot(px - cx, py - cy);
+                            const distC1 = Math.hypot(c1x - cx, c1y - cy);
+                            const distC2 = Math.hypot(c2x - cx, c2y - cy);
+
+                            const opacidadeP = Math.max(0, 1 - (distP / raioVisivel));
+                            if (distP < raioVisivel) {
+                                ctx.beginPath();
+                                ctx.arc(px, py, 4, 0, 2 * Math.PI);
+                                const isRealVertex = (i === 0 && j === 0) || (i === 1 && j === 0) || (i === 0 && j === 1);
+                                ctx.fillStyle = isRealVertex ? '#16a34a' : `rgba(134, 239, 172, ${opacidadeP})`;
+                                ctx.fill();
+                            }
+
+                            const opacidadeC1 = Math.max(0, 1 - (distC1 / raioVisivel));
+                            const isRealObject = (i === 0 && j === 0);
+
+                            if (distC1 < raioVisivel) {
+                                ctx.beginPath();
+                                ctx.arc(c1x, c1y, 6, 0, 2 * Math.PI);
+                                ctx.fillStyle = isRealObject ? '#0284c7' : `rgba(125, 211, 252, ${opacidadeC1})`;
+                                ctx.fill();
+
+                                // Armazena a imagem virtual para posterior ordenação e numeração
+                                if (!isRealObject) {
+                                    imagensVirtuais.push({
+                                        x: c1x,
+                                        y: c1y,
+                                        distancia: distC1,
+                                        opacidade: Math.max(0.3, opacidadeC1)
+                                    });
+                                }
+                            }
+
+                            const opacidadeC2 = Math.max(0, 1 - (distC2 / raioVisivel));
+                            if (distC2 < raioVisivel) {
+                                ctx.beginPath();
+                                ctx.arc(c2x, c2y, 6, 0, 2 * Math.PI);
+                                ctx.fillStyle = `rgba(125, 211, 252, ${opacidadeC2})`;
+                                ctx.fill();
+
+                                // Armazena a imagem virtual para posterior ordenação e numeração
+                                imagensVirtuais.push({
+                                    x: c2x,
+                                    y: c2y,
+                                    distancia: distC2,
+                                    opacidade: Math.max(0.3, opacidadeC2)
+                                });
+                            }
+                        }
+                    }
+
+                    // Ordena a matriz de imagens pela distância radial de forma crescente
+                    imagensVirtuais.sort((a, b) => a.distancia - b.distancia);
+
+                    // Executa a iteração sobre a matriz ordenada para imprimir a tipografia
+                    imagensVirtuais.forEach((imagem, indice) => {
+                        ctx.fillStyle = `rgba(15, 23, 42, ${imagem.opacidade})`;
+                        ctx.font = '12px sans-serif';
+                        ctx.fillText('i' + (indice + 1), imagem.x + 8, imagem.y + 4);
+                    });
+
+                    // 3. Desenha as superfícies refletoras materiais (O triângulo central)
+                    ctx.beginPath();
+                    ctx.moveTo(v1.x, v1.y);
+                    ctx.lineTo(v2.x, v2.y);
+                    ctx.lineTo(v3.x, v3.y);
+                    ctx.closePath();
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 4;
+                    ctx.lineJoin = 'round';
+                    ctx.stroke();
+
+                    // 4. Rótulos de identificação tipográfica para os elementos reais
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 18px sans-serif';
+                    ctx.fillText('O', cx + 12, cy + 6);
+                    ctx.font = 'bold 16px sans-serif';
+                    ctx.fillText('V1', v1.x - 10, v1.y - 12);
+                    ctx.fillText('V2', v2.x - 25, v2.y + 20);
+                    ctx.fillText('V3', v3.x + 8, v3.y + 20);
+
+                    // 5. Legenda do diagrama
+                    // ctx.font = '14px sans-serif';
+                    // ctx.fillStyle = '#0284c7';
+                    // ctx.fillText('● Objeto Real', 20, 30);
+                    // ctx.fillStyle = '#7dd3fc';
+                    // ctx.fillText('● Imagens Virtuais Conjugadas (O)', 20, 50);
+                    // ctx.fillStyle = '#16a34a';
+                    // ctx.fillText('● Vértices Espaciais (V)', 20, 70);
+                    // ctx.fillStyle = '#86efac';
+                    // ctx.fillText('● Imagens dos Vértices', 20, 90);
+                });
+            </script>
+
+            <h3>Simetria de Reflexão e a Formação Múltipla de Imagens</h3>
+
+            <p>A explicação física para a multiplicidade de imagens em uma associação fechada de espelhos reside em um
+                conceito simples
+                e fundamental da óptica geométrica: a simetria especular.</p>
+
+            <p>O princípio básico de um espelho plano estabelece que, para cada objeto real posicionado frontalmente,
+                conjuga-se uma imagem virtual perfeitamente simétrica. Constata-se matematicamente que a imagem e o
+                objeto localizam-se à mesma distância da superfície refletora, em lados opostos. A Figura acima
+                apresenta a
+                representação geométrica dessa reflexão múltipla em um arranjo triangular com ângulos internos de
+                60&deg;.</p>
+
+            <p>Ao observar a figura referenciada, nota-se o objeto pontual posicionado centralmente entre os três
+                espelhos. Acompanha-se a formação da malha de imagens por meio do processo iterativo de reflexões
+                sucessivas:</p>
+
+            <ul>
+                <li><strong>Reflexões Primárias:</strong> O objeto real é refletido diretamente por cada um dos três
+                    espelhos da estrutura central. Essa primeira interação conjuga as imagens primárias imediatas (i1,
+                    i2, i3). Observa-se que cada uma delas é rigorosamente simétrica ao objeto em relação à sua
+                    respectiva superfície refletora.</li>
+                <li><strong>Imagens Virtuais Secundárias:</strong> O processo óptico atua em cascata. As imagens
+                    primárias atuam
+                    agora como novos objetos virtuais para os prolongamentos dos espelhos adjacentes, conjugando uma
+                    nova camada de reflexões (i4, i5, i6, i7, i8, i9).</li>
+                <li><strong>Confluência de Simetria:</strong> Nas direções exatas onde as linhas dos espelhos se
+                    interceptam, ocorre uma reflexão matemática sobreposta. As imagens secundárias refletem-se
+                    mutuamente e coincidem perfeitamente nos mesmos pontos do espaço, originando as imagens de
+                    convergência (i10, i11, i12).</li>
+                <li><strong>Expansão da Malha:</strong> O padrão iterativo de reflexões prossegue preenchendo o plano de
+                    forma contínua. O sistema projeta as camadas periféricas, que compõem a fronteira de visualização do
+                    simulador, englobando sequencialmente todas as demais imagens da rede geométrica (i13, i14, i15,
+                    i16, i17, i18, i19, i20, i21, i22, i23, i24).</li>
+            </ul>
+
+            <h3>A Simetria em Rede</h3>
+
+            <p>O diagrama demonstra visualmente a manutenção contínua desta simetria especular em cada iteração. O
+                tracejado
+                que forma as células triangulares constitui o elemento fundamental para esta análise. Como cada reflexão
+                geométrica
+                espelha a posição da partícula e mantém a proporção espacial rigorosamente constante, o objeto real e
+                todas as suas imagens virtuais posicionam-se de forma ordenada sobre essa grade paramétrica. Essa
+                estrutura preenche o espaço de forma cíclica e
+                simétrica, evidenciando que a multiplicidade de imagens é uma consequência direta e previsível da lei da
+                simetria.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 3.2: Caleidoscópio Triangular Virtual
+                </p>
+
+                <canvas id="canvas-caleidoscopio-triangular-v2"
+                    style="width: 100%; max-width: 800px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin: 2rem 0; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+
+                <div class="controls-panel"
+                    style="display: flex; gap: 1.5rem; align-items: center; justify-content: center; margin-bottom: 2rem; padding: 1rem; background: #f1f5f9; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label for="input-num-pontos"
+                            style="font-weight: 600; font-size: 1.4rem; color: #334155;">Número de Pontos
+                            Internos:</label>
+                        <input type="number" id="input-num-pontos" min="1" max="50" value="3"
+                            style="padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 1.6rem; width: 100px; text-align: center;">
+                    </div>
+                    <button id="btn-gerar-pontos"
+                        style="background: #0284c7; color: white; border: none; padding: 1rem 1.5rem; border-radius: 4px; font-weight: 600; font-size: 1.4rem; cursor: pointer; transition: background 0.2s;">
+                        Gerar Novas Posições
+                    </button>
+                </div>
+
+                <!-- <div class="info-box" style="width: 100%; box-sizing: border-box;">
+                    <p>Parâmetros da Tesele Óptica (Lattice):</p>
+                    <ul style="font-size: 1.6rem; margin-top: 1rem;">
+                        <li>Geometria do Sistema: <span style="font-weight: 700;">Triângulo Equilátero Fechado (Três
+                                Espelhos)</span></li>
+                        <li>Objetos Internos: <span style="font-weight: 700; color: #0284c7;">Distribuição Estocástica
+                                via Coordenadas Baricêntricas</span></li>
+                        <li>Fontes Secundárias (V<sub>1,2,3</sub>): <span
+                                style="font-weight: 700; color: #16a34a;">Vértices de Interseção</span></li>
+                        <li>Natureza da Conjugação: <span style="font-weight: 700;">Malha Hexagonal Infinita (Padrão de
+                                Simetria p3m1)</span></li>
+                    </ul>
+                </div> -->
+            </div>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const canvas = document.getElementById('canvas-caleidoscopio-triangular-v2');
+                    if (!canvas) return;
+
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 800;
+                    canvas.height = 600;
+
+                    // Parâmetros dimensionais da malha geométrica
+                    const lado = 160;
+                    const cx = canvas.width / 2;
+                    const cy = canvas.height / 2;
+
+                    const R = lado * Math.sqrt(3) / 3;
+                    const v1 = { x: cx, y: cy - R };
+                    const v2 = { x: cx - lado / 2, y: cy + R / 2 };
+                    const v3 = { x: cx + lado / 2, y: cy + R / 2 };
+
+                    // Vetores de translação para o lattice p3m1
+                    const ux = lado;
+                    const uy = 0;
+                    const vx = lado / 2;
+                    const vy = -lado * Math.sqrt(3) / 2;
+
+                    const bx = v2.x;
+                    const by = v2.y;
+
+                    const limiteIteracoes = 4;
+                    const raioVisivel = 320;
+
+                    let pontosObjetos = [];
+
+                    function gerarPontosAleatorios(quantidade) {
+                        pontosObjetos = [];
+                        for (let i = 0; i < quantidade; i++) {
+                            const r1 = Math.random();
+                            const r2 = Math.random();
+                            const sqrt_r1 = Math.sqrt(r1);
+
+                            const w1 = 1 - sqrt_r1;
+                            const w2 = sqrt_r1 * (1 - r2);
+                            const w3 = sqrt_r1 * r2;
+
+                            const matiz = (i * (360 / quantidade)) % 360;
+                            const corBase = `hsl(${matiz}, 80%, 45%)`;
+
+                            pontosObjetos.push({ w1, w2, w3, corBase });
+                        }
+                        renderizarCaleidoscopioV2();
+                    }
+
+                    function renderizarCaleidoscopioV2() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                        // 1. Renderização estrutural da malha virtual
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([5, 5]);
+                        ctx.lineWidth = 1;
+
+                        for (let i = -limiteIteracoes; i <= limiteIteracoes; i++) {
+                            for (let j = -limiteIteracoes; j <= limiteIteracoes; j++) {
+                                const p00 = { x: bx + i * ux + j * vx, y: by + i * uy + j * vy };
+                                const p10 = { x: bx + (i + 1) * ux + j * vx, y: by + (i + 1) * uy + j * vy };
+                                const p01 = { x: bx + i * ux + (j + 1) * vx, y: by + i * uy + (j + 1) * vy };
+
+                                function desenharSegmentoTracejado(pA, pB) {
+                                    const distA = Math.hypot(pA.x - cx, pA.y - cy);
+                                    const distB = Math.hypot(pB.x - cx, pB.y - cy);
+
+                                    if (distA < raioVisivel || distB < raioVisivel) {
+                                        const opacidade = Math.max(0, 1 - (Math.min(distA, distB) / raioVisivel));
+                                        ctx.beginPath();
+                                        ctx.moveTo(pA.x, pA.y);
+                                        ctx.lineTo(pB.x, pB.y);
+                                        ctx.strokeStyle = `rgba(148, 163, 184, ${opacidade})`;
+                                        ctx.stroke();
+                                    }
+                                }
+
+                                desenharSegmentoTracejado(p00, p10);
+                                desenharSegmentoTracejado(p00, p01);
+                                desenharSegmentoTracejado(p10, p01);
+                            }
+                        }
+
+                        ctx.setLineDash([]);
+
+                        // 2. Renderização das imagens conjugadas com correção de quiralidade
+                        for (let i = -limiteIteracoes; i <= limiteIteracoes; i++) {
+                            for (let j = -limiteIteracoes; j <= limiteIteracoes; j++) {
+
+                                const p00 = { x: bx + i * ux + j * vx, y: by + i * uy + j * vy };
+                                const p10 = { x: bx + (i + 1) * ux + j * vx, y: by + (i + 1) * uy + j * vy };
+                                const p01 = { x: bx + i * ux + (j + 1) * vx, y: by + i * uy + (j + 1) * vy };
+                                const p11 = { x: bx + (i + 1) * ux + (j + 1) * vx, y: by + (i + 1) * uy + (j + 1) * vy };
+
+                                // Constante de permutação cíclica para rotação do grupo p3m1
+                                const k = ((i - j) % 3 + 3) % 3;
+
+                                const distP = Math.hypot(p00.x - cx, p00.y - cy);
+                                const opacidadeP = Math.max(0, 1 - (distP / raioVisivel));
+                                if (distP < raioVisivel) {
+                                    ctx.beginPath();
+                                    ctx.arc(p00.x, p00.y, 4, 0, 2 * Math.PI);
+                                    const isRealVertex = (i === 0 && j === 0) || (i === 1 && j === 0) || (i === 0 && j === 1);
+                                    ctx.fillStyle = isRealVertex ? '#16a34a' : `rgba(134, 239, 172, ${opacidadeP})`;
+                                    ctx.fill();
+                                }
+
+                                pontosObjetos.forEach((ponto) => {
+                                    let wA, wB, wC;
+
+                                    // Aplicação da rotação nos pesos baricêntricos
+                                    if (k === 0) {
+                                        wA = ponto.w1; wB = ponto.w2; wC = ponto.w3;
+                                    } else if (k === 1) {
+                                        wA = ponto.w2; wB = ponto.w3; wC = ponto.w1;
+                                    } else {
+                                        wA = ponto.w3; wB = ponto.w1; wC = ponto.w2;
+                                    }
+
+                                    // Equação conjugada com a permutação aplicada
+                                    const upX = wA * p01.x + wB * p00.x + wC * p10.x;
+                                    const upY = wA * p01.y + wB * p00.y + wC * p10.y;
+
+                                    const dnX = wA * p01.x + wB * p11.x + wC * p10.x;
+                                    const dnY = wA * p01.y + wB * p11.y + wC * p10.y;
+
+                                    const distUp = Math.hypot(upX - cx, upY - cy);
+                                    const distDn = Math.hypot(dnX - cx, dnY - cy);
+                                    const isRealObject = (i === 0 && j === 0);
+
+                                    if (distUp < raioVisivel) {
+                                        const opacidadeUp = Math.max(0, 1 - (distUp / raioVisivel));
+                                        ctx.beginPath();
+                                        ctx.arc(upX, upY, isRealObject ? 6 : 5, 0, 2 * Math.PI);
+                                        const cor = ponto.corBase.replace(')', `, ${isRealObject ? 1 : opacidadeUp})`).replace('hsl', 'hsla');
+                                        ctx.fillStyle = cor;
+                                        ctx.fill();
+
+                                        if (isRealObject) {
+                                            ctx.strokeStyle = '#0f172a';
+                                            ctx.lineWidth = 1.5;
+                                            ctx.stroke();
+                                        }
+                                    }
+
+                                    if (distDn < raioVisivel) {
+                                        const opacidadeDn = Math.max(0, 1 - (distDn / raioVisivel));
+                                        ctx.beginPath();
+                                        ctx.arc(dnX, dnY, 5, 0, 2 * Math.PI);
+                                        const cor = ponto.corBase.replace(')', `, ${opacidadeDn})`).replace('hsl', 'hsla');
+                                        ctx.fillStyle = cor;
+                                        ctx.fill();
+                                    }
+                                });
+                            }
+                        }
+
+                        // 3. Fronteiras materiais
+                        ctx.beginPath();
+                        ctx.moveTo(v1.x, v1.y);
+                        ctx.lineTo(v2.x, v2.y);
+                        ctx.lineTo(v3.x, v3.y);
+                        ctx.closePath();
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 4;
+                        ctx.lineJoin = 'round';
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = 'bold 16px sans-serif';
+                        // ctx.fillText('V1', v1.x - 10, v1.y - 12);
+                        // ctx.fillText('V2', v2.x - 25, v2.y + 20);
+                        // ctx.fillText('V3', v3.x + 8, v3.y + 20);
+
+                        // ctx.font = '14px sans-serif';
+                        // ctx.fillStyle = '#0f172a';
+                        // ctx.fillText('● Fontes Estocásticas Reais (Contorno escuro)', 20, 30);
+                        // ctx.fillStyle = '#94a3b8';
+                        // ctx.fillText('● Imagens Virtuais Iteradas (Correção Quiral Aplicada)', 20, 50);
+                        // ctx.fillStyle = '#16a34a';
+                        // ctx.fillText('● Vértices Espaciais (V)', 20, 70);
+                        // ctx.fillStyle = '#86efac';
+                        // ctx.fillText('● Imagens dos Vértices', 20, 90);
+                    }
+
+                    const btnGerar = document.getElementById('btn-gerar-pontos');
+                    const inputPontos = document.getElementById('input-num-pontos');
+
+                    btnGerar.addEventListener('click', () => {
+                        let qtd = parseInt(inputPontos.value);
+                        if (isNaN(qtd) || qtd < 1) qtd = 1;
+                        if (qtd > 50) qtd = 50;
+                        inputPontos.value = qtd;
+                        gerarPontosAleatorios(qtd);
+                    });
+
+                    gerarPontosAleatorios(3);
+                });
+            </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <div class="roteiro-box">
+                <h3>Procedimento experimental de construção</h3>
+                <p>A metodologia de construção do caleidoscópio baseia-se na substituição de espelhos convencionais por
+                    materiais de baixo custo: réguas escolares transparentes e papel cartão preto. A reflexão ocorre
+                    pela interface poliestireno-papel cartão preto, que otimiza o índice de reflexão interna ao absorver
+                    a luz transmitida e criar uma superfície de contraste.</p>
+
+                <h3 style="color: var(--dark-blue); margin-top: 3rem;">Materiais Utilizados</h3>
+                <p>Os materiais foram selecionados por sua acessibilidade e capacidade de demonstrar os princípios
+                    ópticos. A Figura 1 ilustra o conjunto completo antes da montagem.</p>
+
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 3.6: Conjunto de
+                        materiais para a construção do caleidoscópio caseiro, incluindo réguas escolares transparentes,
+                        papel cartão preto, miçangas, fragmentos de vidro e fita adesiva.
+                    </p>
+                    <img src="{% static 'img/img023.png' %}" alt="Comparação entre reflexão especular e difusa"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+                </div>
+
+
+                <ul class="content-list">
+                    <li><strong>Elementos Refletores:</strong> 03 réguas escolares de poliestireno cristal
+                        (transparentes) de 30 cm.</li>
+                    <li><strong>Revestimento de Absorção:</strong> Papel cartão preto de gramatura superior (180
+                        g/m&sup2;).</li>
+                    <li><strong>Meio de Observação (Objetos):</strong> Miçangas coloridas e fragmentos de vidro
+                        translúcido de geometria irregular.</li>
+                    <li><strong>Fixação:</strong> Fita adesiva de alta aderência (tipo silver tape ou fita gomada).</li>
+                    <li><strong>Câmara de Objetos:</strong> Dois discos de material transparente e translúcido (ex.:
+                        tampas plásticas, acetato, papel vegetal).</li>
+                </ul>
+            </div>
+
+            <div class="roteiro-box"
+                style="border-left-color: #3b82f6; border-color: #bfdbfe; background-color: #f0f9ff;">
+                <h3 style="color: #0369a1; border-bottom-color: #bae6fd;">Protocolo de Montagem:</h3>
+                <ol class="step-list">
+                    <li><strong>Preparação das Faces Reflexivas:</strong> Recortaram-se três tiras de papel cartão preto
+                        com as dimensões exatas das réguas escolares. Cada tira foi fixada com fita adesiva na face
+                        externa de uma régua, garantindo ausência de bolhas de ar entre o plástico e o papel. Esta etapa
+                        é crítica para assegurar uma superfície interna de reflexão uniforme.</li>
+                    <li><strong>Configuração do Prisma:</strong> As três réguas revestidas foram posicionadas
+                        paralelamente, com as faces pretas voltadas para fora. As arestas laterais foram unidas,
+                        formando um prisma triangular equilátero. Utilizou-se fita adesiva para selar as junções
+                        externas, assegurando rigidez estrutural e garantindo que o ângulo interno entre as faces fosse
+                        exatamente 60&deg;.</li>
+                    <li><strong>Montagem da Câmara de Objetos:</strong> Em uma extremidade do prisma, instalou-se um
+                        disco de material transparente para vedação. Sobre este disco, depositaram-se as miçangas e os
+                        fragmentos de vidro. Um segundo disco de material translúcido (ex.: papel vegetal ou plástico
+                        fosco) foi fixado sobre a câmara, permitindo a entrada de luz externa difusa e retendo os
+                        elementos em seu interior.</li>
+                    <li><strong>Finalização e Isolamento Lumínico:</strong> Na extremidade oposta à câmara de objetos,
+                        vedou-se a abertura com papel cartão preto, realizando um orifício central (ocular) de
+                        aproximadamente 5 mm de diâmetro para observação. Todo o corpo externo do instrumento foi
+                        revestido com papel cartão para evitar a entrada de luz espúria pelas frestas laterais.</li>
+                </ol>
+            </div>
+
+            <h3>Resultados e Discussões</h3>
+            <p>Após a montagem do instrumento, realizou-se a observação através da ocular, apontando a extremidade
+                translúcida para uma fonte de luz. O resultado visual obtido deve ser um padrão de interferência e
+                simetria
+                hexagonal, conforme previsto pela análise teórica. A Figura abaixo apresenta a visualização interna
+                gerada
+                pelo caleidoscópio construído.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 3.7: Visão interna do caleidoscópio caseiro mostrando o padrão
+                    hexagonal,
+                    mostrando o padrão óptico de simetria hexagonal produzido pela reflexão da luz nas paredes do
+                    caleidoscópio.</p>
+                <img src="{% static 'img/img024.png' %}" alt="Caleidoscópio"
+                    style="width: 50%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Autoria própria.</p>
+            </div>
+
+            <p>A qualidade da imagem final é diretamente proporcional ao alinhamento das réguas, à precisão do ângulo de
+                60&deg; e à opacidade do revestimento preto externo. O padrão hexagonal visível na Figura acima
+                constitui
+                uma confirmação prática do cálculo do número de imagens e da simetria de reflexão discutidos na
+                fundamentação teórica.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 3.8: Caleidoscópio fabricado e customizado por um dos alunos.</p>
+                <img src="{% static 'img/img026.png' %}" alt="Caleidoscópio"
+                    style="width: 40%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Autoria própria.</p>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 3.4: Princípios Ópticos do Caleidoscópio</h3>
+
+                <p>O caleidoscópio de seção triangular equilátera é um instrumento óptico fundamentado nas leis da
+                    reflexão em superfícies planas. O padrão visual gerado em seu interior depende diretamente da
+                    disposição angular dos espelhos e das características geométricas das imagens conjugadas pelo
+                    sistema.</p>
+
+                <p>Sobre os fenômenos ópticos e as propriedades de formação de imagens presentes em um arranjo de
+                    espelhos planos angulados a 60&deg;, analise as seguintes proposições:</p>
+
+                <ol style="margin-bottom: 1.5rem; padding-left: 2rem; line-height: 1.6;">
+                    <li style="margin-bottom: 0.8rem;">O preenchimento completo e indefinido do campo de visão com
+                        imagens simétricas decorre predominantemente dos fenômenos de difração e dispersão cromática da
+                        luz no interior do prisma oco.</li>
+                    <li style="margin-bottom: 0.8rem;">Um objeto pontual posicionado no centro do dispositivo gera, em
+                        sua primeira reflexão em qualquer um dos espelhos, uma imagem de natureza virtual e
+                        enantiomorfa, situada a uma distância do espelho exatamente igual à distância do objeto original
+                        à superfície refletora.</li>
+                    <li style="margin-bottom: 0.8rem;">A supressão de um dos espelhos do artefato, resultando em um
+                        sistema restrito a apenas dois espelhos planos fixados em 60&deg;, converte o padrão infinito de
+                        preenchimento do plano em um arranjo finito, limitando o campo visual a um único círculo
+                        composto pelo objeto e suas imagens virtuais.</li>
+                </ol>
+
+                <p><i>A partir da análise óptica do sistema, assinale a alternativa que indica as proposições
+                        estruturalmente corretas.</i></p>
+
+                <ul class="alternativas" style="list-style-type: none; padding-left: 0;">
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-4', false)">a) Apenas a proposição I está correta.</li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-4', false)">b) Apenas as proposições I e II estão corretas.
+                    </li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-4', true)">c) Apenas as proposições II e III estão corretas.
+                    </li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-4', false)">d) Apenas as proposições I e III estão corretas.
+                    </li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-4', false)">e) Todas as proposições estão corretas.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-4"
+                    style="display: none; background-color: #f1f5f9; padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem;">
+                    <h4
+                        style="margin-top:0; color:var(--dark-blue); font-size:1.5rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.5rem;">
+                        Resolução</h4>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 1.5rem; line-height: 1.6;">
+                        <li style="margin-bottom: 0.8rem;">A proposição I é incorreta. O fenômeno responsável pela
+                            geração do padrão de repetição infinita no campo de visão é a reflexão luminosa múltipla, e
+                            não a difração ou dispersão.</li>
+                        <li style="margin-bottom: 0.8rem;">A proposição II é correta. Trata-se da definição elementar de
+                            formação de imagem em um espelho plano ideal: a imagem conjugada é sempre virtual, direita,
+                            enantiomorfa (lateralmente invertida) e simétrica em relação ao plano refletor, mantendo a
+                            mesma distância ortogonal que o objeto.</li>
+                        <li style="margin-bottom: 0.8rem;">A proposição III é correta. Três espelhos formam uma câmara
+                            fechada cujas múltiplas reflexões interagem para ladrilhar o plano indefinidamente. Ao
+                            reduzir o sistema para apenas dois espelhos angulados, cessa a realimentação de imagens na
+                            terceira fronteira. O resultado obedece à equação N = (360&deg; / 60&deg;) - 1, gerando
+                            exatamente 5 imagens virtuais que, junto ao objeto, formam um único arranjo circular finito
+                            contendo 6 elementos.</li>
+                        <li style="margin-bottom: 0.8rem;">Conclui-se que o rigor óptico sustenta a validade exclusiva
+                            das afirmações presentes nas proposições II e III, o que remete à alternativa C.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <script>
+                function vR(e, id, correct) {
+                    let opts = e.parentNode.querySelectorAll('li');
+                    opts.forEach(opt => opt.style.backgroundColor = 'transparent');
+                    e.style.backgroundColor = correct ? '#dcfce7' : '#fee2e2';
+                    document.getElementById(id).style.display = 'block';
+                }
+            </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 3.5: Identificação de Simetrias Ópticas</h3>
+
+                <p>A figura apresenta quatro ladrilhamentos distintos (A, B, C e D) gerados a partir de um triângulo
+                    central idêntico, o qual contém três pontos coloridos em seu interior. Cada malha foi construída
+                    aplicando-se uma operação geométrica de simetria diferente sobre a célula original para preencher o
+                    plano.</p>
+
+                <div style="display: flex; justify-content: center; margin: 2rem 0;">
+                    <img src="{% static 'img/img025.png' %}"
+                        alt="Quatro painéis mostrando diferentes tipos de simetria geométrica a partir de um triângulo central"
+                        style="max-width: 75%; height: auto; border: 1px solid #cbd5e1; border-radius: 8px;">
+                </div>
+
+                <p>O funcionamento de um caleidoscópio baseia-se na óptica geométrica elementar, utilizando superfícies
+                    internas espelhadas para multiplicar a imagem do objeto confinado na câmara central.</p>
+
+                <p><i>Considerando os princípios físicos da formação de imagens em espelhos planos, assinale a
+                        alternativa que indica corretamente qual dos painéis representa o padrão visual obtido em um
+                        caleidoscópio triangular.</i></p>
+
+                <ul class="alternativas" style="list-style-type: none; padding-left: 0;">
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-5', false)">a) O painel A, pois os espelhos transladam a imagem
+                        perfeitamente pelo plano, mantendo a orientação e a lateralidade idênticas em todas as células
+                        adjacentes.</li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-5', false)">b) O painel B, pois a reflexão múltipla causa a
+                        refração rotacional da luz, girando os vértices da imagem sucessivamente.</li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-5', true)">c) O painel C, pois evidencia a simetria de reflexão
+                        especular, na qual cada aresta atua como um plano de espelhamento que inverte transversalmente a
+                        imagem na célula adjacente.</li>
+                    <li style="margin-bottom: 1rem; cursor: pointer; padding: 10px; border: 1px solid #e2e8f0; border-radius: 5px;"
+                        onclick="vR(this, 'res-resolvido-5', false)">d) O painel D, pois o caleidoscópio gira a imagem
+                        em exatos 180 graus a cada cruzamento de fronteira, sem gerar enantiomorfismo.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-5"
+                    style="display: none; background-color: #f1f5f9; padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem;">
+                    <h4
+                        style="margin-top:0; color:var(--dark-blue); font-size:1.5rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.5rem;">
+                        Resolução</h4>
+                    <ul style="margin-bottom: 1.5rem; padding-left: 1.5rem; line-height: 1.6;">
+                        <li style="margin-bottom: 0.8rem;">Em um caleidoscópio, as arestas do triângulo central
+                            funcionam como espelhos planos rigorosos.</li>
+                        <li style="margin-bottom: 0.8rem;">A propriedade fundamental de um espelho plano é formar
+                            imagens virtuais enantiomorfas, ou seja, imagens refletidas simetricamente em relação ao
+                            plano do espelho, preservando as distâncias ortogonais, mas invertendo a quiralidade
+                            (lateralidade).</li>
+                        <li style="margin-bottom: 0.8rem;">Analisando visualmente as opções: no painel A, ocorre
+                            translação simples; nos painéis B e D, ocorrem rotações. O painel C é o único em que as
+                            partículas internas (como o ponto verde) são rebatidas simetricamente para o outro lado das
+                            arestas imediatas, caracterizando uma reflexão especular.</li>
+                        <li style="margin-bottom: 0.8rem;">Portanto, a alternativa C descreve e identifica o padrão
+                            óptico exato do instrumento.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <script>
+                function vR(e, id, correct) {
+                    let opts = e.parentNode.querySelectorAll('li');
+                    opts.forEach(opt => opt.style.backgroundColor = 'transparent');
+                    e.style.backgroundColor = correct ? '#dcfce7' : '#fee2e2';
+                    document.getElementById(id).style.display = 'block';
+                }
+            </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <hr style="margin: 5rem 0;">
+
+
+
+
+            <h2
+                style="color: var(--dark-blue); border-bottom: 2px solid var(--primary-color); padding-bottom: 1rem; margin-bottom: 2rem;">
+                Referências Bibliográficas</h2>
+
+            <ul style="list-style-type: none; padding-left: 0; line-height: 1.8; font-size: 1.8rem; color: #334155;">
+                <li style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                    HALLIDAY, D.; RESNICK, R.; WALKER, J. <i>Fundamentos de Física, Volume 4: Óptica e Física
+                        Moderna</i>. 9. ed. Rio de Janeiro: LTC, 2013.
+                </li>
+                <li style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                    HEWITT, P. G. <i>Física Conceitual</i>. 11. ed. Porto Alegre: Bookman, 2011.
+                </li>
+                <li style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                    NUSSENZVEIG, H. M. <i>Curso de Física Básica, Volume 4: Óptica, Relatividade, Física Quântica</i>.
+                    4. ed. São Paulo: Blucher, 2002.
+                </li>
+                <li style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                    RAMALHO JÚNIOR, F.; FERRARO, N. G.; TOLEDO, P. A. <i>Os Fundamentos da Física, Volume 2: Termologia,
+                        Óptica e Ondulatória</i>. 10. ed. São Paulo: Moderna, 2009.
+                </li>
+                <li style="margin-bottom: 1.5rem; padding-left: 2rem; text-indent: -2rem;">
+                    TIPLER, P. A.; MOSCA, G. <i>Física para Cientistas e Engenheiros, Volume 2: Eletricidade e
+                        Magnetismo, Óptica</i>. 6. ed. Rio de Janeiro: LTC, 2009.
+                </li>
+            </ul>
+
+
+
+
+
+
+            <hr style="margin: 5rem 0;">
+
+            <h2>Questionário de Consolidação</h2>
+            <p>Em situações do cotidiano, como ao entrarmos em um elevador com espelhos em paredes opostas ou em um
+                provador de roupas, frequentemente observamos a formação de um intrigante "túnel" visual contendo
+                inúmeras cópias de nós mesmos. Com base nos princípios da óptica geométrica estudados, explique como a
+                variação do ângulo na associação entre dois espelhos planos determina a quantidade de imagens formadas.
+                Em sua resposta, justifique fisicamente o que ocorre com essas múltiplas reflexões quando o ângulo entre
+                os espelhos tende a zero (tornando-se paralelos) e correlacione esse fenômeno com a ilusão de
+                profundidade gerada nesses ambientes e com a base de funcionamento da simetria de um caleidoscópio.</p>
+
+            {% if resposta.final_respondida %}
+            <div class="bloqueado">🔒 Encontro finalizado. Solicite ao professor para alterar o status caso deseje corrigir.</div>
+            <button type="button" class="btn" onclick="window.location.href='{% url 'home' %}'">Voltar à Página Inicial</button>
+            {% else %}
+            <form onsubmit="finalizarEncontro(event)">
+                <label for="resposta-final"
+                    style="font-weight: 700; color: var(--dark-blue); font-size: 2.1rem; margin-bottom: 1rem;">
+                    Salvar resposta.
+                </label>
+                <textarea id="resposta-final" required
+                    placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Finalizar Encontro</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+
+        function iniciarSimuladorAssociacao() {
+            const cvs = document.getElementById('canvas-associacao-espelhos');
+            const ctx = cvs ? cvs.getContext('2d') : null;
+            if (!ctx) return;
+            cvs.width = 800;
+            cvs.height = 400;
+            const cx = 400;
+            const cy = 200;
+            const r = 120;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, 800, 400);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            const m1Angle = 0;
+            const m2Angle = -Math.PI / 3;
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(m2Angle), cy + 180 * Math.sin(m2Angle)); ctx.stroke();
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(m2Angle), cy + 180 * Math.sin(m2Angle)); ctx.stroke();
+            const spots = [-30, -90, -150, -210, -270, -330].map(a => a * Math.PI / 180);
+            spots.forEach((ang, i) => {
+                const x = cx + r * Math.cos(ang);
+                const y = cy + r * Math.sin(ang);
+                ctx.beginPath(); ctx.arc(x, y, 14, 0, 2 * Math.PI);
+                if (i === 0) {
+                    ctx.fillStyle = '#1e3a8a'; ctx.fill();
+                    ctx.fillStyle = '#0f172a'; ctx.font = '700 14px Inter'; ctx.fillText('Objeto', x + 18, y + 5);
+                } else {
+                    ctx.fillStyle = 'rgba(34, 197, 94, 0.6)'; ctx.fill();
+                    ctx.fillStyle = '#64748b'; ctx.font = '700 12px Inter'; ctx.fillText('I' + i, x + 18, y + 5);
+                }
+            });
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '14px Inter';
+            ctx.fillText("60°", cx + 35, cy - 12);
+            ctx.beginPath(); ctx.arc(cx, cy, 25, m2Angle, m1Angle); ctx.stroke();
+        }
+        document.addEventListener('DOMContentLoaded', iniciarSimuladorAssociacao);
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            iniciarSimuladorAssociacao();
+        }
+
+        async function salvarTabelaExperimental(btnElement) {
+            const angulos = [180, 120, 90, 72, 60, 45, 30];
+            let itens = [];
+            angulos.forEach(ang => {
+                let obs = document.getElementById('obs_' + ang).value;
+                let desc = document.getElementById('desc_' + ang).value;
+                itens.push(`(${obs}, ${desc})`);
+            });
+            let payload = itens.join(", ").substring(0, 250);
+            try {
+                const response = await postResposta('exercicio_fixacao_2', payload);
+                if (response.ok) {
+                    btnElement.innerText = "Matriz Gravada";
+                    btnElement.style.backgroundColor = "#22c55e";
+                    btnElement.style.color = "#ffffff";
+                    btnElement.disabled = true;
+                    angulos.forEach(ang => {
+                        document.getElementById('obs_' + ang).disabled = true;
+                        document.getElementById('desc_' + ang).disabled = true;
+                    });
+                }
+            } catch (erro) {
+                alert("Falha na gravação.");
+            }
+        }
+
+        function iniciarSimuladorAssociacaoDinamica() {
+            const cvs = document.getElementById('canvas-associacao-dinamica');
+            const ctx = cvs ? cvs.getContext('2d') : null;
+            if (!ctx) return;
+            cvs.width = 800;
+            cvs.height = 450;
+            const cx = 400, cy = 240, r = 140;
+            const sAng = document.getElementById('slider-angulo-ass');
+            const vAng = document.getElementById('valor-angulo-ass');
+            const vQuo = document.getElementById('quociente-ass');
+            const vNum = document.getElementById('num-imagens-ass');
+            const divisores = [30, 36, 40, 45, 60, 72, 90, 120, 180];
+            let angDeg = divisores[parseInt(sAng.value)];
+            if (sAng) {
+                sAng.addEventListener('input', e => {
+                    angDeg = divisores[parseInt(e.target.value)];
+                    const quociente = 360 / angDeg;
+                    if (vAng) vAng.textContent = angDeg + '°';
+                    if (vQuo) vQuo.textContent = quociente.toFixed(2);
+                    if (vNum) vNum.textContent = (quociente - 1);
+                    draw();
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, 800, 450);
+                const alpha = angDeg * Math.PI / 180;
+                const bissetriz = -alpha / 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(-alpha), cy + 180 * Math.sin(-alpha)); ctx.stroke();
+                ctx.strokeStyle = '#93c5fd';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(-alpha), cy + 180 * Math.sin(-alpha)); ctx.stroke();
+                const quociente = 360 / angDeg;
+                for (let i = 1; i < quociente; i++) {
+                    let imgAng = bissetriz - (i * alpha);
+                    const x = cx + r * Math.cos(imgAng);
+                    const y = cy + r * Math.sin(imgAng);
+                    ctx.beginPath();
+                    ctx.arc(x, y, 14, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(34, 197, 94, 0.4)';
+                    ctx.fill();
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'bold 12px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('I' + i, x, y + 5);
+                }
+                const objX = cx + r * Math.cos(bissetriz);
+                const objY = cy + r * Math.sin(bissetriz);
+                ctx.beginPath();
+                ctx.arc(objX, objY, 14, 0, 2 * Math.PI);
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter';
+                ctx.fillText('O', objX, objY + 5);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 50, -alpha, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#f59e0b';
+                ctx.font = 'bold 14px Inter';
+                ctx.textAlign = 'left';
+                ctx.fillText(angDeg + "°", cx + 60, cy - 15);
+            }
+            draw();
+        }
+
+        // Função para manipulação e avaliação de acertos na interface HTML DOM
+        async function verificarResposta(elementoClicado, idCaixaResolucao, isCorreta, idExercicio) {
+            const caixaResolucao = document.getElementById(idCaixaResolucao);
+
+            // Reseta cores de estados pregressos antes de aplicar avaliações condicionais
+            caixaResolucao.classList.remove('resposta-correta', 'resposta-incorreta');
+
+            if (isCorreta) {
+                caixaResolucao.classList.add('resposta-correta');
+                elementoClicado.classList.add('resposta-correta');
+            } else {
+                caixaResolucao.classList.add('resposta-incorreta');
+                elementoClicado.classList.add('resposta-incorreta');
+            }
+
+            caixaResolucao.classList.add('visible');
+            const alternativas = elementoClicado.parentElement.children;
+
+            // Bloqueia e obscurece opacidade de interações periféricas para forçar foco
+            for (let i = 0; i < alternativas.length; i++) {
+                alternativas[i].classList.add('desabilitado');
+            }
+
+            const textoAlternativa = elementoClicado.innerText;
+            const status = isCorreta ? "Correta_E3" : "Incorreta_E3";
+            const respostaCompleta = status + " - " + textoAlternativa;
+
+            try {
+                await postResposta('exercicio_fixacao_' + idExercicio, respostaCompleta);
+            } catch (erro) {
+                console.error("Falha silenciosa isolada no disparo de dados assíncronos da resposta quantitativa de E3.");
+            }
+        }
+
+        // Abstração de postagem no protocolo assíncrono interno local Django JSON
+        async function postResposta(tipo, texto) {
+            const formData = new FormData();
+            formData.append('numero_encontro', 3);
+            formData.append('tipo_pergunta', tipo);
+            formData.append('resposta', texto);
+
+            return fetch('/gravar_resposta/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            });
+        }
+
+        // Fluxo transitório para destravar o arcabouço central educacional prático
+        async function avancarParaConteudo(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-prob').value;
+            const response = await postResposta('inicial', texto);
+
+            if (response.ok || !response.ok) {
+                document.getElementById('tela-problematizacao').classList.add('hidden');
+                document.getElementById('tela-conteudo').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Fluxo auxiliar paralelo isento de gravação de banco caso o flag já retorne estado de edição banida
+        function avancarParaConteudoSemSalvar() {
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Empacotamento conclusivo do módulo rotacional E3 virtual iterativo
+        async function finalizarEncontro(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-final').value;
+            const response = await postResposta('final', texto);
+
+            if (response.ok) {
+                alert("Respostas gravadas com sucesso no banco de dados.");
+                window.location.href = "{% url 'home' %}";
+            }
+        }
+
+        // Inicialização do Motor Canvas Dinâmico Iterativo Pós-carregamento do Documento Objeto
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const canvasAssoc = document.getElementById('canvas-associacao');
+            const ctxAssoc = canvasAssoc ? canvasAssoc.getContext('2d') : null;
+            let currentAlpha = 90;
+            const width = 800;
+            const height = 500;
+            const cx = width / 2;
+            const cy = height - 80; // Vértice dos espelhos ancorado na base
+            const radius = 250; // Comprimento das hastes dos espelhos planas
+
+            if (canvasAssoc) {
+                canvasAssoc.width = width;
+                canvasAssoc.height = height;
+                const sliderAlpha = document.getElementById('slider-alpha');
+                const displayAlpha = document.getElementById('valor-alpha');
+                const mathAlpha = document.getElementById('math-alpha');
+                const mathResult = document.getElementById('math-result');
+
+                if (sliderAlpha && displayAlpha) {
+                    sliderAlpha.addEventListener('input', function () {
+                        currentAlpha = parseInt(this.value);
+                        displayAlpha.textContent = currentAlpha + '°';
+                        mathAlpha.textContent = currentAlpha;
+
+                        // O limitador matemático canônico N do divisor numérico
+                        let imagens = Math.floor(360 / currentAlpha) - 1;
+
+                        // Previne imperfeições e artefatos de loop e arredondamentos estranhos das engrenagens HTML5
+                        if (currentAlpha > 180) imagens = 0;
+                        if (currentAlpha <= 30) imagens = Math.floor(360 / 30) - 1; // trava lógica extra de segurança visual display restritivo de densidade
+
+                        mathResult.textContent = imagens;
+
+                        drawAssociacaoReflexos();
+                    });
+                }
+            }
+
+            // Sub-rotina primária para renderização das hastes coloridas limitantes geométricas e clones radiais ilusórios pontilhados
+            function drawAssociacaoReflexos() {
+                if (!ctxAssoc) return;
+
+                // Limpeza rotineira iterativa frame frame de quadro escuro lousa laboratorial
+                ctxAssoc.clearRect(0, 0, width, height);
+
+                // Desenho das arestas delimitadoras físicas dos espelhos reais
+                const halfAlphaRad = (currentAlpha / 2) * (Math.PI / 180);
+
+                // Espelho Físico Esquerdo Básico Revestido Prata
+                const e1x = cx - radius * Math.sin(halfAlphaRad);
+                const e1y = cy - radius * Math.cos(halfAlphaRad);
+
+                // Espelho Físico Direito
+                const e2x = cx + radius * Math.sin(halfAlphaRad);
+                const e2y = cy - radius * Math.cos(halfAlphaRad);
+
+                // Traçado e plotagem da Espessura Angular do Vértice em Amarelo Destaque
+                ctxAssoc.beginPath();
+                ctxAssoc.moveTo(cx, cy);
+                ctxAssoc.lineTo(e1x, e1y);
+                ctxAssoc.moveTo(cx, cy);
+                ctxAssoc.lineTo(e2x, e2y);
+                ctxAssoc.lineWidth = 6;
+                ctxAssoc.lineCap = 'round';
+                ctxAssoc.strokeStyle = '#38bdf8';
+                ctxAssoc.stroke();
+
+                // Realce traseiro rachurado simulação prateada para referenciar plano físico inquebrável
+                ctxAssoc.beginPath();
+                ctxAssoc.moveTo(cx, cy);
+                ctxAssoc.lineTo(e1x - 10 * Math.cos(halfAlphaRad), e1y + 10 * Math.sin(halfAlphaRad));
+                ctxAssoc.lineWidth = 2;
+                ctxAssoc.strokeStyle = '#94a3b8';
+                ctxAssoc.stroke();
+
+                // Desenho do Arco de Angulação Alpha Paramétrica na união restrita dos braços
+                ctxAssoc.beginPath();
+                ctxAssoc.arc(cx, cy, 60, 1.5 * Math.PI - halfAlphaRad, 1.5 * Math.PI + halfAlphaRad);
+                ctxAssoc.lineWidth = 3;
+                ctxAssoc.strokeStyle = '#f59e0b';
+                ctxAssoc.stroke();
+
+                // Ocultamento de texto se ângulo for muito reduzido limitador visual
+                if (currentAlpha >= 40) {
+                    ctxAssoc.font = "bold 18px Inter";
+                    ctxAssoc.fillStyle = "#f59e0b";
+                    ctxAssoc.textAlign = "center";
+                    ctxAssoc.fillText(currentAlpha + "°", cx, cy - 75);
+                }
+
+                // Plotagem orgânica do Objeto Físico Real central na abóbada bissetriz vetorial vertical estrita
+                const objRadius = 180;
+                const objX = cx;
+                const objY = cy - objRadius;
+
+                ctxAssoc.beginPath();
+                ctxAssoc.arc(objX, objY, 18, 0, 2 * Math.PI);
+                ctxAssoc.fillStyle = "#22c55e"; // Verde orgânico vida matriz
+                ctxAssoc.fill();
+                ctxAssoc.lineWidth = 3;
+                ctxAssoc.strokeStyle = "#fff";
+                ctxAssoc.stroke();
+
+                ctxAssoc.font = "bold 16px Inter";
+                ctxAssoc.fillStyle = "#fff";
+                ctxAssoc.fillText("Obj", objX, objY + 35);
+
+                // Algoritmo circular cíclico clonador fantasma das cópias rotacionadas na periferia virtual abstrata
+                const numImages = Math.floor(360 / currentAlpha) - 1;
+                const angleStepRad = currentAlpha * (Math.PI / 180);
+
+                // Laço iterativo distribuindo assimetricamente metades nos hemisférios direito/esquerdo vetoriais
+                for (let i = 1; i <= numImages; i++) {
+
+                    // Cálculo inteligente polar direcional para preenchimento pareado das fatias circulares radiantes
+                    let rotationMultiplier = Math.ceil(i / 2);
+                    let side = (i % 2 === 0) ? 1 : -1; // Altera sinal flanco para rebote pareado balanço harmônico
+
+                    // Se for ímpar e o último a rodar na cúpula (imagem puramente central frontal antípoda) força posição fixa alinhada no sul ou oposto direto em polígonos
+                    if (i === numImages && currentAlpha % 2 !== 0 && (360 % currentAlpha === 0)) {
+                        // Ajustes sutis para alinhar a imagem antípoda
+                    }
+
+                    let angleOffset = rotationMultiplier * side * angleStepRad;
+
+                    // Se o ângulo cobrir a circunferência cheia (por ex, num imagens for ímpar limitante parecendo desvio no sul), o ângulo offset assenta rigorosamente 180 graus (PI radianos exatos nas costas do sistema)
+                    if (i === numImages && numImages % 2 !== 0) {
+                        angleOffset = Math.PI; // Imagem antípoda diametralmente frontal na parede imaginária sul inalcançável tridimensional
+                    }
+
+                    // Aritmética vetorial circular das posições periféricas do campo fantasmagórico retínico
+                    const imgX = cx + objRadius * Math.sin(angleOffset);
+                    const imgY = cy - objRadius * Math.cos(angleOffset);
+
+                    // Pinta o clone (fantasmagórico) levemente opaco cinza avermelhado transicionado irreal 
+                    ctxAssoc.beginPath();
+                    ctxAssoc.arc(imgX, imgY, 14, 0, 2 * Math.PI);
+                    ctxAssoc.fillStyle = "rgba(239, 68, 68, 0.7)";
+                    ctxAssoc.fill();
+                    ctxAssoc.lineWidth = 2;
+                    ctxAssoc.strokeStyle = "rgba(255, 255, 255, 0.5)";
+                    ctxAssoc.stroke();
+
+                    ctxAssoc.font = "bold 14px Inter";
+                    ctxAssoc.fillStyle = "rgba(255, 255, 255, 0.6)";
+                    ctxAssoc.fillText("Img", imgX, imgY + 25);
+                }
+
+                // Pontilhado da redoma orbital circular das equidistâncias limitantes das bordas geométricas perimétricas unívocas 
+                ctxAssoc.beginPath();
+                ctxAssoc.arc(cx, cy, objRadius, 0, 2 * Math.PI);
+                ctxAssoc.lineWidth = 1;
+                ctxAssoc.setLineDash([5, 10]);
+                ctxAssoc.strokeStyle = "rgba(148, 163, 184, 0.4)";
+                ctxAssoc.stroke();
+                ctxAssoc.setLineDash([]);
+            }
+
+            // Disparo inaugural da lousa preta na rotina
+            drawAssociacaoReflexos();
+            iniciarSimuladorAssociacaoDinamica();
+        });
+    </script>
+</body>
+
+</html>

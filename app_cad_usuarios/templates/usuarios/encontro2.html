@@ -1,0 +1,2266 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontro 2 - Reflexão da Luz e Imagens Virtuais</title>
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Estilos de Validação de Resposta */
+        .resposta-correta {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+
+        .resposta-incorreta {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        .alternativas li.desabilitado {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        :root {
+            --primary-color: #FED001;
+            --dark-blue: rgb(49, 97, 169);
+            --bg-light: #fafafa;
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: #333;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        p,
+        li,
+        span,
+        label {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        strong,
+        b {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .header {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3.6rem;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .header p {
+            font-size: 2rem;
+            color: #e0e7ff;
+            margin-top: 1rem;
+        }
+
+        .card-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 4rem;
+            margin-top: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            color: var(--dark-blue);
+            margin-top: 5rem;
+            margin-bottom: 2.5rem;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 2.4rem;
+            color: #1a1a1a;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h4 {
+            font-size: 2rem;
+            color: #1a1a1a;
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-box {
+            background-color: #eef4fc;
+            border-left: 4px solid var(--dark-blue);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 1.6rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            font-size: 1.7rem;
+        }
+
+        .info-box ul {
+            margin-top: 1.5rem;
+            margin-bottom: 0;
+        }
+
+        .bloqueado {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 2rem;
+            border-radius: 8px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            font-size: 1.8rem;
+            padding: 1.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(254, 208, 1, 0.3);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #1a1a1a;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: #e5bb00;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .figure-container {
+            margin: 4rem 0;
+            text-align: center;
+            background-color: white;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .figure-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .figure-caption {
+            font-size: 1.5rem;
+            color: #64748b;
+            font-style: italic;
+            margin-top: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .content-list {
+            padding-left: 2.5rem;
+        }
+
+        .content-list li {
+            margin-bottom: 1.5rem;
+        }
+
+        .exercise-box {
+            background-color: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 3.5rem;
+            margin: 5rem 0;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .exercise-box h3 {
+            margin-top: 0;
+            color: #0369a1;
+            font-size: 2.6rem;
+            border-bottom: 1px solid #bae6fd;
+            padding-bottom: 1rem;
+        }
+
+        .alternativas {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .alternativas li {
+            background-color: #ffffff;
+            padding: 2rem;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .alternativas li:hover {
+            background-color: #f0f9ff;
+            border-color: #7dd3fc;
+            transform: translateX(8px);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            padding: 3rem;
+            margin-top: 3rem;
+            border-radius: 4px;
+        }
+
+        .solution-box.visible {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .math-box {
+            background: white;
+            padding: 2rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 2.5rem 0;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+            overflow-x: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animacao-box {
+            background-color: white;
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin: 5rem 0;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .animacao-title {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            color: var(--dark-blue);
+            text-align: center;
+            width: 100%;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        canvas {
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            border-radius: 4px;
+            cursor: crosshair;
+        }
+
+        .controls-panel {
+            margin-top: 3rem;
+            padding: 2rem;
+            background-color: #eef4fc;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        input[type=range] {
+            flex-grow: 1;
+            cursor: pointer;
+            height: 8px;
+            border-radius: 4px;
+            background: #cbd5e1;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--dark-blue);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .value-display {
+            font-weight: 700;
+            color: var(--dark-blue);
+            min-width: 80px;
+            text-align: right;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .legend {
+            margin-top: 2.5rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3rem;
+            width: 100%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.6rem;
+            color: #333;
+            background: #f8fafc;
+            padding: 0.8rem 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .color-box {
+            width: 24px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        blockquote {
+            border-left: 5px solid var(--primary-color);
+            margin: 3rem 0;
+            padding: 2rem 3rem;
+            background-color: #fffbeb;
+            font-style: italic;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Encontro 2: Reflexão da Luz e Espelhos Planos</h1>
+        <p>Óptica Geométrica Aplicada, Fenômenos Especulares e Imagens Virtuais</p>
+    </header>
+
+    <main class="container">
+
+        <section id="tela-problematizacao" class="card-panel">
+            <h1>Problematização Inicial</h1>
+            <p>Ao posicionar um objeto diante de um espelho plano, qual relação existe entre a distância do objeto ao
+                espelho e a distância da imagem? Se o objeto for apontado para baixo, a imagem aparecerá de cabeça para
+                baixo ou permanecerá na posição "direita"? Quando os prolongamentos dos raios de luz parecem se
+                encontrar atrás do espelho, dando a impressão de que a luz parte dali, como se classifica essa imagem
+                gerada por cruzamentos imaginários?</p>
+
+            {% if resposta.prob_respondida %}
+            <div class="bloqueado">🔒 Questão enviada. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="avancarParaConteudoSemSalvar()">Avançar para o Conteúdo</button>
+            {% else %}
+            <form onsubmit="avancarParaConteudo(event)">
+                <label for="resposta-prob">Apresente as suas formulações e hipóteses preliminares acerca dos fenômenos
+                    especulares descritos:</label>
+                <textarea id="resposta-prob" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Iniciar Estudo</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <section id="tela-conteudo" class="card-panel hidden">
+
+            <div class="info-box">
+                <strong>Público-Alvo:</strong> 2º ano do Ensino Médio | <strong>Duração Estimada:</strong> 2 aulas
+                (100 minutos)<br>
+                <strong>Objetivos de Aprendizagem:</strong> Compreender as leis da reflexão da luz, analisar a
+                formação geométrica de
+                imagens, determinar o campo visual e examinar o comportamento cinemático em espelhos planos com o
+                auxílio de simuladores. <br>
+                <strong>Metodologia:</strong> Abordagem teórico-prática intercalada com exercícios de fixação e
+                experimentação virtual.
+            </div>
+
+            <h2>Momento 1: A Natureza da Reflexão Luminosa (20 min)</h2>
+            <p>O presente encontro aborda a teoria dos espelhos planos estritamente no contexto da óptica geométrica. A
+                reflexão da luz define-se como o fenômeno físico macroscópico no qual um raio luminoso incide sobre uma
+                superfície divisória entre dois meios materiais distintos e retorna ao meio de origem, mantendo a sua
+                velocidade de propagação inalterada.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.1: Comparação entre reflexão regular (especular) e reflexão difusa.
+                </p>
+                <img src="{% static 'img/img011.png' %}" alt="Comparação entre reflexão especular e difusa"
+                    style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+            </div>
+
+            <p>Qualquer superfície bem lisa e polida, seja ela de natureza metálica, vítrea ou líquida, reflete a luz
+                incidente e é denominada, em termos físicos, como espelho. Observa-se que a natureza física da
+                superfície dita o tipo de reflexão:</p>
+
+            <ul class="content-list">
+                <li><strong>Reflexão Regular (Especular)</strong>: Ocorre em superfícies perfeitamente polidas. Na
+                    reflexão regular, os
+                    raios de luz que incidem de forma paralela sobre a superfície são refletidos mantendo o paralelismo
+                    entre si, todos orientados na mesma direção. Este comportamento organizado permite a formação
+                    nítida, coerente e delineada de imagens virtuais.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 2.2: Reflexão regular da luz em um lago de águas tranquilas,
+                        formando
+                        imagens nítidas das montanhas, árvores e do céu.</p>
+                    <img src="{% static 'img/img012.png' %}"
+                        alt="Reflexão especular em lago com água calma refletindo montanhas e árvores"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <li><strong>Reflexão Difusa</strong>: Em contrapartida, superfícies microscopicamente rugosas causam a
+                    reflexão difusa.
+                    Neste fenômeno, os raios incidentes paralelos são refletidos e espalhados em múltiplas direções
+                    desordenadas. Embora impossibilite a conjugação de imagens nítidas, a reflexão difusa é o princípio
+                    físico primário que permite a visualização de todos os objetos opacos ao nosso redor.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 2.3: A reflexão difusa espalha a luz em várias direções, permitindo
+                        a visualização de objetos opacos.</p>
+                    <img src="{% static 'img/img013.png' %}"
+                        alt="Reflexão difusa da luz em um objeto opaco, com espalhamento em várias direções permitindo a visão"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+            </ul>
+
+
+
+
+
+
+
+
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 1: Análise da Regularidade Superficial na Reflexão</p>
+                <canvas id="canvas-reflexao-tipos"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-rugosidade">Nível de Rugosidade da Superfície:</label>
+                        <input type="range" id="slider-rugosidade" min="0" max="100" value="0">
+                        <span id="valor-rugosidade" class="value-display">0%</span>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #f59e0b;"></div>
+                        <span>Feixe Incidente Múltiplo</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #3b82f6;"></div>
+                        <span>Feixe Refletido Resultante</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #64748b;"></div>
+                        <span>Superfície de Incidência</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Momento 2: As Leis da Reflexão da Luz (25 min)</h2>
+            <p>O processo físico da reflexão luminosa submete-se a duas leis geométricas fundamentais e estritas, as
+                quais são universalmente válidas para qualquer tipo de superfície refletora, independentemente de sua
+                geometria ser plana, côncava ou convexa.</p>
+
+            <p>Para a formulação matemática destas leis, define-se primeiramente a Reta Normal (<i>N</i>). A reta normal
+                consiste em uma linha imaginária construída perpendicularmente (formando um ângulo reto de 90&deg;)
+                à superfície refletora, exatamente no ponto de incidência geométrica do raio luminoso.</p>
+
+            <ul class="content-list">
+                <li><strong>Primeira Lei da Reflexão:</strong> Estabelece postulatoriamente que o raio incidente
+                    (<i>R<sub>i</sub></i>), a reta normal
+                    (<i>N</i>) à superfície no ponto de incidência e o raio refletido (<i>R<sub>r</sub></i>) são
+                    elementos estritamente
+                    coplanares. Isso significa que as três retas situam-se no mesmo plano geométrico de referência, não
+                    havendo desvio tridimensional do feixe para fora deste plano.</li>
+                <li><strong>Segunda Lei da Reflexão:</strong> Determina quantitativamente que o ângulo de incidência
+                    (<i>i</i>) e o ângulo de
+                    reflexão (<i>r</i>) são perfeitamente congruentes em magnitude. Esta relação expressa-se pela
+                    igualdade
+                    matemática:
+                    <div class="math-box">
+                        <i>i</i> = <i>r</i>
+                    </div>
+                    Ressalta-se de forma crucial que tanto o ângulo de incidência quanto o ângulo de reflexão devem ser
+                    medidos sempre em relação à reta normal, e absolutamente nunca em relação à superfície horizontal do
+                    espelho.
+                </li>
+            </ul>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 2: Leis da Reflexão</p>
+                <canvas id="canvas-leis-reflexao"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-angulo">Ajuste do Ângulo de Incidência (i):</label>
+                        <input type="range" id="slider-angulo" min="5" max="85" value="45">
+                        <span id="valor-angulo" class="value-display">45°</span>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #ef4444;"></div>
+                        <span>Raio Incidente</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #22c55e;"></div>
+                        <span>Raio Refletido</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box"
+                            style="background-color: #94a3b8; height: 2px; border-top: 2px dashed #94a3b8;"></div>
+                        <span>Reta Normal (N)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 2.1: Geometria dos Raios Refletidos</h3>
+                <p>Um feixe colimado, que se comporta como um único raio de luz concentrado, é emitido por um
+                    dispositivo emissor de laser e incide obliquamente sobre a superfície polida de um espelho plano.
+                </p>
+                <img src="{% static 'img/laser.png' %}" alt="laser"
+                    style="width: 40%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p>A medição instrumental com um transferidor indica que o feixe luminoso forma um ângulo preciso de 25°
+                    com a superfície planificada do espelho.</p>
+                <p>Com base exclusivamente na formulação geométrica das leis da reflexão, qual é o valor escalar do
+                    ângulo de incidência (i) e qual é o valor do ângulo de reflexão (r) deste sistema?</p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">a) Ângulo de incidência = 25°;
+                        Ângulo de reflexão = 25°</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">b) Ângulo de incidência = 25°;
+                        Ângulo de reflexão = 65°</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', true, 1)">c) Ângulo de incidência = 65°;
+                        Ângulo de reflexão = 65°</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">d) Ângulo de incidência = 90°;
+                        Ângulo de reflexão = 25°</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-1">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Análise Vetorial e Resolução Analítica</h4>
+                    <p>A resolução demonstra e enfatiza que a análise de ângulos na óptica geométrica não se baseia na
+                        superfície refletora de forma isolada, mas requer a construção da reta auxiliar chamada Normal
+                        (N).</p>
+                    <ol style="font-size: 1.6rem; margin-bottom: 2rem; padding-left: 2.5rem;">
+                        <li style="margin-bottom: 1rem;">O conceito físico estabelece firmemente que o ângulo definido
+                            entre a superfície física do espelho plano e a reta normal imaginária é invariavelmente
+                            perpendicular, configurando um ângulo reto de 90&deg;.</li>
+                        <li style="margin-bottom: 1rem;">O enunciado fornece a informação escalar de que o ângulo entre
+                            o raio luminoso incidente e a superfície polida do espelho equivale a 25&deg;.</li>
+                        <li style="margin-bottom: 1rem;">Para calcular a variável do ângulo de incidência (<i>i</i>),
+                            subtrai-se geometricamente o valor do ângulo dado da perpendicularidade total em relação à
+                            normal:
+                            <div class="math-box" style="margin: 1.5rem 0;">
+                                <i>i</i> = 90&deg; - 25&deg;<br>
+                                <i>i</i> = 65&deg;
+                            </div>
+                        </li>
+                        <li style="margin-bottom: 1rem;">O ângulo de incidência é determinado, resultando no valor exato
+                            de 65&deg;.</li>
+                        <li style="margin-bottom: 1rem;">Por via de consequência direta da formulação da Segunda Lei da
+                            Reflexão (<i>i</i> = <i>r</i>), deduz-se que o raio refletido também exibe um ângulo
+                            obrigatório e
+                            congruente de 65&deg; em relação à linha normal.</li>
+                    </ol>
+
+                    <p style="color: #166534; font-weight: bold; font-size: 1.8rem;">A alternativa correta, que sumariza
+                        a análise cinemática angular, é a letra C.</p>
+                </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <h2>Momento 3: Formação de Imagem e Enantiomorfismo (25 min)</h2>
+            <p>O espelho plano é uma superfície polida capaz de realizar a reflexão regular da luz. Quando um feixe de
+                raios paralelos incide sobre essa superfície, os raios retornam ao meio original mantendo o paralelismo
+                entre si. Esse fenômeno ocorre porque a rugosidade da superfície do espelho é desprezível quando
+                comparada ao comprimento de onda da luz, garantindo a formação de imagens com nitidez e fidelidade
+                geométrica.</p>
+
+            <p>A imagem conjugada por um espelho plano é classificada como virtual, pois é formada pelo prolongamento
+                dos raios refletidos atrás do espelho. O observador percebe a imagem como se os raios de luz estivessem
+                partindo de um ponto atrás da superfície refletora. Esse comportamento é regido pelas leis da reflexão,
+                o que torna o sistema óptico previsível e permite determinar a posição exata de cada ponto da imagem em
+                relação ao objeto original.</p>
+
+            <p>As imagens nos espelhos planos apresentam propriedades físicas constantes: são virtuais, direitas e
+                possuem dimensões idênticas às do objeto. Uma característica essencial é a equidistância: a distância
+                ortogonal entre o objeto e o espelho é rigorosamente igual à distância entre a imagem e o espelho. Dessa
+                forma, o objeto e sua imagem virtual situam-se de maneira simétrica em relação ao plano da superfície
+                refletora, mantendo uma correspondência ponto a ponto ao longo da reta normal.</p>
+
+            <h3>O Fenômeno do Enantiomorfismo</h3>
+
+            <p>Essa simetria geométrica fundamenta o fenômeno do enantiomorfismo (do grego <em>enantios</em> = oposto, e
+                <em>morphe</em> = forma), também denominado inversão especular. Este fenômeno refere-se à inversão que
+                ocorre na formação da imagem segundo o eixo normal ao plano do espelho. Devido à propriedade da
+                equidistância, os pontos do objeto que se encontram mais próximos da superfície refletora conjugam
+                pontos correspondentes na imagem que também estão mais próximos do espelho. Da mesma forma, os pontos do
+                objeto mais distantes projetam pontos na imagem proporcionalmente mais afastados, resultando em uma
+                inversão de profundidade ao longo da reta normal.
+            </p>
+
+            <p>A imagem abaixo demonstra o enantiomorfismo na prática. A mulher aproxima a sua mão direita da superfície
+                do espelho; no entanto, o reflexo exibe, fisicamente, a mão esquerda da figura virtual. O espelho não
+                inverte os lados, mas sim a profundidade: cada ponto do objeto é projetado exatamente à sua frente,
+                convertendo o lado direito real no esquerdo virtual.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.4: Em um espelho plano, a imagem virtual é formada por simetria em
+                    relação ao plano do espelho, preservando a geometria do objeto e invertendo apenas a profundidade.
+                </p>
+                <img src="{% static 'img/img014.png' %}"
+                    alt="Mulher diante de um espelho plano com a mão estendida, mostrando correspondência ponto a ponto entre objeto e imagem refletida"
+                    style="width: 50%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+            </div>
+
+            <p>A análise da reflexão de um corpo tridimensional, como o letreiro decorativo com a palavra "HOME",
+                permite refutar a ideia de que o espelho realiza uma inversão horizontal (esquerda-direita). Na
+                realidade, a percepção de troca entre os lados é um equívoco originado pelo processamento mental do
+                observador. Embora o espelho reflita cada ponto do objeto exatamente à sua frente, o cérebro tende a
+                comparar a imagem virtual não com o objeto já posicionado diante do espelho, mas com a memória da imagem
+                original do objeto antes de este ter sido rotacionado em 180 graus para encarar a superfície refletora.
+                É essa comparação com um referencial defasado que gera a falsa sensação de inversão lateral.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.5: Na primeira imagem, observa-se a palavra HOME em sua orientação
+                    original, voltada para o observador.</p>
+                <img src="{% static 'img/img015.jpeg' %}"
+                    alt="Letreiro tridimensional com a palavra HOME sendo segurado por uma mão"
+                    style="width: 50%; height: auto; display: block; margin: 0 auto; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+            </div>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.6: Na segunda imagem, o letreiro é posicionado de frente para a
+                    superfície refletora do espelho plano. A aparente inversão horizontal que leva a interpretações
+                    equivocadas decorre do fato de que a palavra já se encontra fisicamente invertida no espaço real.
+                    Esta inversão ocorreu no exato momento em que o observador rotacionou o objeto (ou a folha de papel)
+                    em 180 graus, da posição voltada para os olhos para a posição voltada para o espelho. A percepção
+                    desta rotação física é frequentemente ofuscada pela opacidade do verso do objeto.</p>
+                <img src="{% static 'img/img016.jpeg' %}"
+                    alt="Letreiro HOME posicionado de frente para um espelho de banheiro"
+                    style="width: 50%; height: auto; display: block; margin: 0 auto; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+            </div>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.7: Na terceira imagem, ao analisar o letreiro vazado (sem fundo
+                    opaco), verifica-se que o espelho não altera a orientação horizontal da palavra HOME. A palavra
+                    apresenta-se horizontalmente invertida unicamente em decorrência da rotação imposta previamente à
+                    sua face frontal. </p>
+                <img src="{% static 'img/img017.jpeg' %}"
+                    alt="Reflexo do letreiro HOME no espelho mostrando a inversão espacial da palavra ao longo do eixo normal"
+                    style="width: 50%; height: auto; display: block; margin: 0 auto; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor.</p>
+            </div>
+
+            <p>O quadro "Narciso", de Caravaggio, demonstra na prática como a reflexão altera a percepção do corpo. Na
+                pintura, a mão direita do personagem está apoiada na borda da água; no entanto, a imagem que aparece
+                refletida logo abaixo é, fisicamente, a mão esquerda da figura virtual. Esse fenômeno ocorre porque o
+                espelho não inverte os lados, mas sim a profundidade: cada ponto do objeto é projetado exatamente à sua
+                frente, fazendo com que o lado direito do Narciso real corresponda ao lado esquerdo de sua imagem no
+                espelho.</p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 2.8: Obra "Narciso", Caravaggio (1594-1596).</p>
+                <img src="{% static 'img/img018.png' %}"
+                    alt="Pintura Narciso de Caravaggio ilustrando o fenômeno do enantiomorfismo"
+                    style="width: 50%; height: auto; display: block; margin: 0 auto; border-radius: 8px;">
+                <p class="figure-caption">Fonte: <a
+                        href="https://upload.wikimedia.org/wikipedia/commons/7/75/Narcissus-Caravaggio_%281594-96%29.jpg"
+                        target="_blank"
+                        rel="noopener noreferrer">https://upload.wikimedia.org/wikipedia/commons/7/75/Narcissus-Caravaggio_%281594-96%29.jpg</a>
+                </p>
+            </div>
+
+            <p>A reversão transversal de imagens geradas por corpos extensos é evidenciada frequentemente em exemplos
+                práticos de segurança no cotidiano. Por exemplo, a palavra "ambulância" é propositalmente escrita de
+                forma rotacionada na lataria frontal dos veículos de resgate para compensar o rebatimento óptico no eixo
+                normal perante os retrovisores dos condutores à frente.</p>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 2.2: Propriedades Físicas do Enantiomorfismo Vestuário</h3>
+                <p>Um discente avançado comprou na cantina universitária uma blusa acadêmica de moletom cujo design
+                    frontal ostenta a palavra FÍSICA estampada em letras garrafais e alinhamento horizontal
+                    perfeitamente padronizado.</p>
+                <p>Prestes a vestir a indumentária, o discente posta-se paralelamente em frente a um grande espelho
+                    plano vertical para verificar visualmente o caimento no próprio tórax.</p>
+                <p>Em estrita observância ao rigor das propriedades ópticas fundamentais, assinale abaixo a alternativa
+                    textual precisa que contém a visualização fiel da imagem geométrica conjugada da palavra exatamente
+                    como ela é vista pelo sistema óptico ocular do estudante ao analisá-la através da superfície do
+                    espelho plano.</p>
+
+                <ul class="alternativas" style="font-family: monospace, sans-serif;">
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">a) FÍSICA</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">b) FISÍCA</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">c) ACISÍF</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', true, 2)">d) AↃIƧÍꟻ</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-2">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Análise Semiótica e Inversão Espacial</h4>
+                    <p>Um corpo de configuração bidimensional que atua como fonte luminosa em espelhos planos sofre o
+                        conhecido efeito óptico da simetria enantiomorfa. Isto implica que toda a estruturação
+                        tipográfica de textos sofre reversão especular ao longo do eixo normal, o que resulta na
+                        inversão transversal perceptível.</p>
+                    <p>Os caracteres gráficos são rebatidos em função de sua proximidade com a superfície do espelho,
+                        gerando a inversão em torno do eixo
+                        vertical aparente. Desse modo, a proeminência gráfica da letra F passa a ter orientação para o
+                        setor
+                        esquerdo; analogamente, as curvaturas do S e do C alteram rigorosamente a sua orientação
+                        posicional horizontal original.</p>
+                    <p style="color: #166534; font-weight: 700; font-size: 1.8rem;">Após o processamento dedutivo do
+                        rebote visual padronizado, a alternativa estritamente correta é a letra D.</p>
+                </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <h2>Momento 4: Campo Visual, Cinemática e Associação (30 min)</h2>
+            <p>O campo visual geométrico de um espelho plano é estabelecido como a região do espaço a partir da qual um
+                observador, posicionado em coordenadas específicas, consegue captar e visualizar imagens virtuais
+                refletidas. A amplitude angular deste campo depende diretamente das dimensões físicas do espelho e da
+                proximidade do observador.</p>
+
+
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 3: Determinação Geométrica do Campo Visual</p>
+                <canvas id="canvas-campo-geometrico"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-obs-y">Distância Ortogonal (d):</label>
+                        <input type="range" id="slider-obs-y" min="20" max="150" value="80">
+                    </div>
+                    <div class="control-group">
+                        <label for="slider-obs-x">Posição Lateral do Observador (Eixo X):</label>
+                        <input type="range" id="slider-obs-x" min="50" max="750" value="200">
+                    </div>
+                    <div class="control-group">
+                        <label for="slider-espelho-tam">Extensão Física do Espelho:</label>
+                        <input type="range" id="slider-espelho-tam" min="50" max="400" value="200">
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #1e293b; border-radius: 50%;"></div>
+                        <span>O (Observador Real) e O' (Imagem Virtual)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: rgba(14, 165, 233, 0.2);"></div>
+                        <span>Campo Visual Angular</span>
+                    </div>
+                </div>
+
+                <div class="info-box" style="width: 100%; box-sizing: border-box; margin-top: 2rem;">
+                    <p>Manipule os controles para constatar as propriedades geométricas do sistema:</p>
+                    <ul style="font-size: 1.6rem; margin-top: 1rem;">
+                        <li>A imagem do olho do observador (O') forma-se pela simetria de reflexão, mantendo a
+                            equidistância (d) em relação ao plano do espelho.</li>
+                        <li>O campo visual é delimitado pelo prolongamento das retas que partem do observador virtual
+                            (O') e tangenciam as extremidades do espelho.</li>
+                        <li>A aproximação do observador real (redução de d) ou o aumento das dimensões do espelho
+                            resultam na ampliação direta da área de abrangência visual.</li>
+                    </ul>
+                </div>
+            </div>
+
+
+
+            <p>Na prática automobilística, o campo visual dos espelhos retrovisores planos possui limitações angulares
+                cruciais. As regiões espaciais adjacentes ao veículo que não são cobertas pela área de reflexão (ou
+                seja, estão fora dos limites do cone do campo visual) são denominadas <strong>pontos cegos</strong>. A
+                existência desses pontos representa um fator crítico de segurança no trânsito, pois veículos em
+                ultrapassagem podem "desaparecer" da visão do condutor. Para mitigar esse efeito, recomenda-se o ajuste
+                milimétrico dos espelhos ou a associação com superfícies convexas secundárias.</p>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 4: Dinâmica de Ultrapassagem, Ponto Cego e Colisão</p>
+                <canvas id="canvas-campo-visual"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-campo-visual">Deslocamento Horizontal do Seu Veículo:</label>
+                        <input type="range" id="slider-campo-visual" min="-180" max="100" value="0">
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" id="cor-legenda-alvo" style="background-color: #ef4444;"></div>
+                        <span>Veículo em Ultrapassagem</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="border: 1px dashed #f472b6;"></div>
+                        <span>Raios refletidos e prolongamentos</span>
+                    </div>
+                </div>
+
+                <div class="info-box" style="width: 100%; box-sizing: border-box; margin-top: 2rem;">
+                    <p>O simulador projeta ininterruptamente o cone do campo visual (área verde) e os raios refletidos
+                        (linhas tracejadas). Utilize o controle deslizante para alterar a sua posição na via durante a
+                        aproximação do veículo traseiro. Evite sobreposições espaciais para impedir colisões
+                        transversais durante o procedimento de mudança de faixa.</p>
+                </div>
+            </div>
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 2.3: Dimensionamento Mínimo do Espelho</h3>
+                <p>O dimensionamento de espelhos planos constitui um problema clássico na óptica geométrica. Um
+                    observador humano de 1,80 m de altura total deseja instalar um espelho plano vertical em uma parede,
+                    de modo que ele visualize a sua própria imagem de corpo inteiro.</p>
+                <p>Considera-se que a distância vertical estrita do solo até a linha dos olhos do observador mede 1,70
+                    m, e que ele se encontra em pé, paralelo ao espelho.</p>
+                <p>Com base na rigorosa aplicação da semelhança de triângulos, qual deve ser o comprimento mínimo
+                    (altura vertical) desse
+                    espelho e a que distância exata do solo a sua borda inferior deverá ser instalada?</p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', true, 3)">a) Comprimento mínimo de 0,90 m,
+                        com a borda inferior fixada a 0,85 m do solo.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">b) Comprimento mínimo de 1,80 m,
+                        devendo ser fixado rente ao solo (0,00 m).</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">c) Comprimento mínimo de 0,90 m,
+                        com a borda inferior fixada a 0,90 m do solo.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">d) Comprimento mínimo de 0,85 m,
+                        dependendo da distância horizontal do observador.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-3">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Demonstração Geométrica Passo a Passo</h4>
+
+                    <p>Para resolver esse problema com rigor matemático, traçam-se os raios de luz que partem das
+                        extremidades da imagem virtual e chegam aos olhos do observador. O espelho precisa existir
+                        apenas na região onde esses raios interceptam a parede.</p>
+
+                    <canvas id="canvas-espelho-minimo"
+                        style="width: 100%; max-width: 800px; height: 400px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; margin: 2.5rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+
+                    <p>Definem-se os seguintes pontos e medidas no sistema físico:</p>
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem; padding-left: 2.5rem;">
+                        <li><b>A</b>: Topo da cabeça. <b>E</b>: Olhos. <b>B</b>: Pés.</li>
+                        <li><b>A'</b>, <b>E'</b>, <b>B'</b>: Respectivas imagens virtuais conjugadas pelo espelho.</li>
+                        <li>A distância do observador ao espelho é <i>d</i>. Pela equidistância, a imagem forma-se a uma
+                            distância <i>d</i> atrás do espelho. Logo, a distância total do olho <b>E</b> até a imagem
+                            virtual corresponde a <b>2<i>d</i></b>.</li>
+                        <li>A altura da testa (do topo da cabeça até os olhos) é: <i>A'E'</i> = 1,80 m - 1,70 m =
+                            <b>0,10 m</b>.
+                        </li>
+                        <li>A altura do corpo (dos olhos até os pés) é: <i>E'B'</i> = <b>1,70 m</b>.</li>
+                    </ul>
+
+                    <p><b>1º Passo: O limite superior do espelho (y)</b><br>
+                        Observa-se o triângulo maior formado pelos pontos <b>E</b>, <b>A'</b> e <b>E'</b>. A base desse
+                        triângulo é a testa virtual <i>A'E'</i> (0,10 m) e a sua altura geométrica total é
+                        2<i>d</i>.<br>
+                        O plano do espelho intercepta esse triângulo na distância exata <i>d</i>, formando um triângulo
+                        menor semelhante. Define-se a parte útil superior do espelho como <b>y</b>.</p>
+                    <div class="math-box" style="margin: 1.5rem 0; font-size: 2rem;">
+                        <i>y</i> / <i>A'E'</i> = <i>d</i> / (2<i>d</i>)<br>
+                        <i>y</i> / 0,10 = 1 / 2<br>
+                        <i>y</i> = 0,10 / 2 = <b>0,05 m</b>
+                    </div>
+
+                    <p><b>2º Passo: O limite inferior do espelho (x)</b><br>
+                        Observa-se o triângulo maior invertido formado pelos pontos <b>E</b>, <b>B'</b> e <b>E'</b>. A
+                        base desse triângulo é o corpo virtual abaixo dos olhos <i>E'B'</i> (1,70 m) e a sua altura
+                        geométrica total é 2<i>d</i>.<br>
+                        O espelho intercepta esse triângulo na distância <i>d</i>, formando outro triângulo menor
+                        semelhante. Define-se a parte útil inferior do espelho como <b>x</b>.</p>
+                    <div class="math-box" style="margin: 1.5rem 0; font-size: 2rem;">
+                        <i>x</i> / <i>E'B'</i> = <i>d</i> / (2<i>d</i>)<br>
+                        <i>x</i> / 1,70 = 1 / 2<br>
+                        <i>x</i> = 1,70 / 2 = <b>0,85 m</b>
+                    </div>
+
+                    <p><b>3º Passo: Conclusão do dimensionamento</b><br>
+                        O tamanho total mínimo exigido para o espelho (<i>D</i>) resulta da soma das partes superior e
+                        inferior calculadas:</p>
+                    <div class="math-box" style="margin: 1.5rem 0; font-size: 2rem;">
+                        <i>D</i> = <i>y</i> + <i>x</i><br>
+                        <i>D</i> = 0,05 m + 0,85 m = <b>0,90 m</b>
+                    </div>
+
+                    <p>A distância da borda inferior do espelho em relação ao chão é determinada pela subtração entre a
+                        altura total dos olhos (1,70 m) e a porção inferior do espelho (<i>x</i> = 0,85 m) que desce a
+                        partir da linha de visão.</p>
+                    <div class="math-box" style="margin: 1.5rem 0; font-size: 2rem;">
+                        <i>Distância ao chão</i> = 1,70 m - 0,85 m = <b>0,85 m</b>
+                    </div>
+
+                    <p style="color: #166534; font-weight: 700; font-size: 1.8rem;">A dedução algébrica confirma de
+                        forma inequívoca que a alternativa correta é a letra A.</p>
+                </div>
+            </div>
+
+            <script>
+                function iniciarSimuladorEspelhoMinimo() {
+                    const cvs = document.getElementById('canvas-espelho-minimo');
+                    const ctx = cvs ? cvs.getContext('2d') : null;
+                    if (!ctx) return;
+                    cvs.width = 800;
+                    cvs.height = 400;
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(0, 0, 800, 400);
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(0, 360, 800, 40);
+                    const objX = 150;
+                    const espX = 400;
+                    const imgX = 650;
+                    const yTop = 60;
+                    const yEye = 80;
+                    const yBot = 360;
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(espX, 0, 10, 360);
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(objX, yEye); ctx.lineTo(imgX, yTop); ctx.stroke();
+                    ctx.strokeStyle = '#22c55e';
+                    ctx.beginPath(); ctx.moveTo(objX, yEye); ctx.lineTo(imgX, yBot); ctx.stroke();
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.beginPath(); ctx.moveTo(objX, yEye); ctx.lineTo(imgX, yEye); ctx.stroke();
+                    ctx.setLineDash([]);
+                    const mTop = (yEye + yTop) / 2;
+                    const mBot = (yEye + yBot) / 2;
+                    ctx.strokeStyle = '#0ea5e9';
+                    ctx.lineWidth = 8;
+                    ctx.beginPath(); ctx.moveTo(espX - 2, mTop); ctx.lineTo(espX - 2, mBot); ctx.stroke();
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.fillRect(objX - 5, yTop, 10, yBot - yTop);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.beginPath(); ctx.arc(objX, yEye, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(30, 58, 138, 0.4)';
+                    ctx.fillRect(imgX - 5, yTop, 10, yBot - yTop);
+                    ctx.fillStyle = 'rgba(252, 165, 165, 0.4)';
+                    ctx.beginPath(); ctx.arc(imgX, yEye, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '700 16px Inter';
+                    ctx.fillText('A', objX - 25, yTop + 5);
+                    ctx.fillText('E', objX - 25, yEye + 5);
+                    ctx.fillText('B', objX - 25, yBot - 5);
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText("A'", imgX + 15, yTop + 5);
+                    ctx.fillText("E'", imgX + 15, yEye + 5);
+                    ctx.fillText("B'", imgX + 15, yBot - 5);
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.fillText("y", espX - 25, (yEye + mTop) / 2 + 5);
+                    ctx.fillText("x", espX - 25, (yEye + mBot) / 2 + 5);
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(objX, yBot + 20); ctx.lineTo(espX, yBot + 20); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(espX, yBot + 20); ctx.lineTo(imgX, yBot + 20); ctx.stroke();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillText("d", (objX + espX) / 2 - 5, yBot + 35);
+                    ctx.fillText("d", (espX + imgX) / 2 - 5, yBot + 35);
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
+                    ctx.beginPath(); ctx.moveTo(objX, yEye); ctx.lineTo(imgX, yEye); ctx.lineTo(imgX, yTop); ctx.fill();
+                    ctx.fillStyle = 'rgba(34, 197, 94, 0.1)';
+                    ctx.beginPath(); ctx.moveTo(objX, yEye); ctx.lineTo(imgX, yEye); ctx.lineTo(imgX, yBot); ctx.fill();
+                }
+                document.addEventListener('DOMContentLoaded', iniciarSimuladorEspelhoMinimo);
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    iniciarSimuladorEspelhoMinimo();
+                }
+            </script>
+
+
+
+            <h3>Deslocamento Cinemático e Velocidade da Imagem</h3>
+            <p>Quando um espelho plano se aproxima ou se afasta retilineamente de um objeto fixo, a imagem conjugada
+                movimenta-se no mesmo sentido, porém percorrendo uma distância maior.</p>
+
+            <p>Devido à propriedade da equidistância, o deslocamento escalar da imagem (&Delta;<i>x<sub>i</sub></i>)
+                corresponde sempre ao dobro do deslocamento realizado pelo espelho (&Delta;<i>x<sub>e</sub></i>):</p>
+
+            <div class="math-box">
+                &Delta;<i>x<sub>i</sub></i> = 2 &middot; &Delta;<i>x<sub>e</sub></i>
+            </div>
+
+            <p>Como ambos os deslocamentos ocorrem exatamente no mesmo intervalo de tempo (&Delta;<i>t</i>), divide-se a
+                equação pelo tempo para encontrar a relação de velocidade. Conclui-se, assim, que a velocidade da imagem
+                é sempre o dobro da velocidade do espelho (<i>V<sub>i</sub></i> = 2 &middot; <i>V<sub>e</sub></i>).</p>
+
+
+
+
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador Interativo 5: Cinemática da Translação de Espelhos Planos</p>
+                <canvas id="canvas-cinematica"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="slider-espelho">Translação da Posição do Espelho (<i>X<sub>e</sub></i>):</label>
+                        <input type="range" id="slider-espelho" min="50" max="350" value="200">
+                        <span id="valor-espelho" class="value-display">200 cm</span>
+                    </div>
+                </div>
+
+                <div class="info-box" style="width: 100%; box-sizing: border-box; margin-top: 2rem;">
+                    <p>Dados do Simulador em Tempo Real:</p>
+                    <ul style="font-size: 1.6rem; margin-top: 1rem;">
+                        <li>Posição fixa do Objeto (<i>X<sub>o</sub></i>): <span
+                                style="font-weight: 700; color: #1e3a8a;">0 cm</span></li>
+                        <li>Distância Objeto-Espelho (<i>d</i>): <span id="dist-obj-esp"
+                                style="font-weight: 700; color: #f59e0b;">200 cm</span></li>
+                        <li>Posição vetorial da Imagem Virtual (<i>X<sub>i</sub></i>): <span id="pos-imagem"
+                                style="font-weight: 700; color: #22c55e;">400 cm</span></li>
+                    </ul>
+                </div>
+            </div>
+
+
+
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 2.4: Análise Cinemática da Translação</h3>
+                <p>Considere o sistema de referência onde um observador atua concomitantemente como objeto luminoso e
+                    referencial inercial em repouso. Ele posiciona-se estático a uma distância inicial precisa de 2 m de
+                    um espelho plano montado sobre rodízios.</p>
+                <p>Subitamente, um agente externo afasta o espelho em 1,5 m da sua posição inicial. O observador mantém
+                    seu estado de imobilidade inercial.</p>
+                <p>De acordo com a cinemática da óptica, a variação total da posição espacial da imagem conjugada sofreu
+                    um afastamento escalar de qual magnitude em relação à sua coordenada inicial?</p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">a) Deslocamento vetorial de 1,5
+                        m.
+                    </li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">b) Deslocamento vetorial de 2,5
+                        m.
+                    </li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', true, 4)">c) Deslocamento vetorial de 3 m.
+                    </li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">d) Deslocamento vetorial de 5 m.
+                    </li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-4">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Modelagem Matemática Expedita</h4>
+                    <p>Utilizando a regra prática derivada matricialmente, comprovamos que o deslocamento imposto
+                        geometricamente à imagem corresponde de maneira biunívoca ao dobro do deslocamento sofrido pelo
+                        plano refletor.</p>
+                    <div class="math-box" style="margin: 1.5rem 0;">
+                        $$\Delta x_i = 2 \cdot \Delta x_e$$<br>
+                        $$\Delta x_i = 2 \cdot 1,5 \text{ m}$$<br>
+                        $$\Delta x_i = 3 \text{ m}$$
+                    </div>
+                    <p style="color: #166534; font-weight: bold; font-size: 1.8rem;">A variação absoluta da imagem é
+                        precisamente de 3 m, ratificando a alternativa C.</p>
+                </div>
+            </div>
+
+
+
+            
+
+
+
+
+            
+
+
+
+
+
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 2.5: Função Polinomial na Associação Angular</h3>
+                <p>Em um experimento didático em laboratório, dois espelhos planos padronizados encontram-se
+                    perfeitamente acoplados por intermédio de uma dobradiça mecânica.</p>
+                <p>O ângulo interno formado pela interceptação intersecional dos planos geométricos polidos dos dois
+                    espelhos é rigorosamente aferido no valor preciso de 60&deg; sexagesimais.</p>
+                <p>Qual é, algebricamente resolvido, o valor estatístico do número global das imagens individualizadas
+                    deste corpo, formadas intrinsecamente pela multiplicidade do fenômeno reflexivo encadeado?</p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">a) Serão conjugadas 3 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">b) Serão conjugadas 4 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', true, 5)">c) Serão conjugadas 5 imagens
+                        geométricas iteradas no campo visual local.</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">d) Serão conjugadas 6 imagens
+                        geométricas iteradas no campo visual local.</li>
+                </ul>
+
+                <div class="solution-box" id="res-resolvido-5">
+                    <h4
+                        style="margin-top:0; color:#0369a1; font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">
+                        Algoritmo de Resolução Formular e Visual</h4>
+
+                    <p>Sabe-se postulatoriamente que a totalidade quantitativa das imagens virtuais conjugadas
+                        materializa-se pela fração divisionista descontada a matriz corpórea do próprio corpo isolado (o
+                        elemento referenciado por "-1" na equação).</p>
+
+                    <canvas id="canvas-associacao-espelhos"
+                        style="width: 100%; max-width: 800px; height: 400px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; margin: 2.5rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+
+                    <p>A representação gráfica ilustra o objeto posicionado no plano bissetor de dois espelhos angulados
+                        a 60&deg;. A simetria radial resulta na formação exata de 5 imagens virtuais conjugadas
+                        sucessivamente, preenchendo 6 posições equidistantes sobre a circunferência de referência
+                        geométrica.</p>
+
+                    <div class="math-box" style="margin: 1.5rem 0;">
+                        <i>N</i> = (360&deg; / 60&deg;) - 1<br>
+                        <i>N</i> = 6 - 1<br>
+                        <i>N</i> = 5 imagens
+                    </div>
+                    <p style="color: #166534; font-weight: 700; font-size: 1.8rem;">O gabarito definitivo referenciado
+                        assenta-se na alternativa C.</p>
+                </div>
+            </div>
+
+            <script>
+
+                function iniciarSimuladorAssociacaoDinamica() {
+                    const cvs = document.getElementById('canvas-associacao-dinamica');
+                    const ctx = cvs ? cvs.getContext('2d') : null;
+                    if (!ctx) return;
+                    cvs.width = 800;
+                    cvs.height = 450;
+                    const cx = 400, cy = 240, r = 140;
+                    const sAng = document.getElementById('slider-angulo-ass');
+                    const vAng = document.getElementById('valor-angulo-ass');
+                    const vQuo = document.getElementById('quociente-ass');
+                    const vNum = document.getElementById('num-imagens-ass');
+                    const divisores = [30, 36, 40, 45, 60, 72, 90, 120, 180];
+                    let angDeg = divisores[parseInt(sAng.value)];
+                    if (sAng) {
+                        sAng.addEventListener('input', e => {
+                            angDeg = divisores[parseInt(e.target.value)];
+                            const quociente = 360 / angDeg;
+                            if (vAng) vAng.textContent = angDeg + '°';
+                            if (vQuo) vQuo.textContent = quociente.toFixed(2);
+                            if (vNum) vNum.textContent = (quociente - 1);
+                            draw();
+                        });
+                    }
+                    function draw() {
+                        ctx.clearRect(0, 0, 800, 450);
+                        const alpha = angDeg * Math.PI / 180;
+                        const bissetriz = -alpha / 2;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.setLineDash([5, 5]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.strokeStyle = '#64748b';
+                        ctx.lineWidth = 8;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(-alpha), cy + 180 * Math.sin(-alpha)); ctx.stroke();
+                        ctx.strokeStyle = '#93c5fd';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(-alpha), cy + 180 * Math.sin(-alpha)); ctx.stroke();
+                        const quociente = 360 / angDeg;
+                        for (let i = 1; i < quociente; i++) {
+                            let imgAng = bissetriz - (i * alpha);
+                            const x = cx + r * Math.cos(imgAng);
+                            const y = cy + r * Math.sin(imgAng);
+                            ctx.beginPath();
+                            ctx.arc(x, y, 14, 0, 2 * Math.PI);
+                            ctx.fillStyle = 'rgba(34, 197, 94, 0.4)';
+                            ctx.fill();
+                            ctx.fillStyle = '#64748b';
+                            ctx.font = 'bold 12px Inter';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('I' + i, x, y + 5);
+                        }
+                        const objX = cx + r * Math.cos(bissetriz);
+                        const objY = cy + r * Math.sin(bissetriz);
+                        ctx.beginPath();
+                        ctx.arc(objX, objY, 14, 0, 2 * Math.PI);
+                        ctx.fillStyle = '#1e3a8a';
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 12px Inter';
+                        ctx.fillText('O', objX, objY + 5);
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 50, -alpha, 0);
+                        ctx.stroke();
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.font = 'bold 14px Inter';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(angDeg + "°", cx + 60, cy - 15);
+                    }
+                    draw();
+                }
+
+
+
+
+
+
+                function iniciarSimuladorAssociacao() {
+                    const cvs = document.getElementById('canvas-associacao-espelhos');
+                    const ctx = cvs ? cvs.getContext('2d') : null;
+                    if (!ctx) return;
+                    cvs.width = 800;
+                    cvs.height = 400;
+                    const cx = 400;
+                    const cy = 200;
+                    const r = 120;
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(0, 0, 800, 400);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.setLineDash([5, 5]);
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    const m1Angle = 0;
+                    const m2Angle = -Math.PI / 3;
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(m2Angle), cy + 180 * Math.sin(m2Angle)); ctx.stroke();
+                    ctx.strokeStyle = '#93c5fd';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180, cy); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 180 * Math.cos(m2Angle), cy + 180 * Math.sin(m2Angle)); ctx.stroke();
+                    const spots = [-30, -90, -150, -210, -270, -330].map(a => a * Math.PI / 180);
+                    spots.forEach((ang, i) => {
+                        const x = cx + r * Math.cos(ang);
+                        const y = cy + r * Math.sin(ang);
+                        ctx.beginPath(); ctx.arc(x, y, 14, 0, 2 * Math.PI);
+                        if (i === 0) {
+                            ctx.fillStyle = '#1e3a8a'; ctx.fill();
+                            ctx.fillStyle = '#0f172a'; ctx.font = '700 14px Inter'; ctx.fillText('Objeto', x + 18, y + 5);
+                        } else {
+                            ctx.fillStyle = 'rgba(34, 197, 94, 0.6)'; ctx.fill();
+                            ctx.fillStyle = '#64748b'; ctx.font = '700 12px Inter'; ctx.fillText('I' + i, x + 18, y + 5);
+                        }
+                    });
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '14px Inter';
+                    ctx.fillText("60°", cx + 35, cy - 12);
+                    ctx.beginPath(); ctx.arc(cx, cy, 25, m2Angle, m1Angle); ctx.stroke();
+                }
+                document.addEventListener('DOMContentLoaded', iniciarSimuladorAssociacao);
+                if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                    iniciarSimuladorAssociacao();
+                }
+            </script>
+
+
+
+
+            <hr style="margin: 5rem 0;">
+
+
+
+
+
+
+            <section id="tela-simulador" class="card-panel">
+                <h2>Momento 5: Simulação Interativa com o PhET</h2>
+                <p>Este momento utiliza o simulador PhET Óptica Geométrica para visualização prática do conteúdo. O
+                    objetivo é manipular o ambiente virtual para compreender de forma clara e direta como os espelhos
+                    planos formam imagens.</p>
+
+                <div class="figure-container" style="padding: 0; overflow: hidden; margin-bottom: 3rem;">
+                    <iframe src="{% url 'geometric_optics' %}" width="100%" height="600" scrolling="no" allowfullscreen
+                        style="border: none; border-radius: 8px; display: block;"></iframe>
+                </div>
+
+                <div class="info-box">
+                    <p><i>Passo a passo para configurar o simulador PhET:</i></p>
+                    <ul class="content-list" style="margin-top: 1.5rem;">
+                        <li>Na tela inicial do simulador, clica-se na opção "Espelhos".</li>
+                        <li>Na barra superior, seleciona-se o ícone do espelho plano, representado por uma linha reta
+                            vertical.</li>
+                        <li>No menu do canto superior esquerdo, escolhe-se o objeto "Seta".</li>
+                        <li>No painel inferior, marca-se a opção de raios "Principal" e certifica-se de que a caixa
+                            "Imagem Virtual" está devidamente marcada.</li>
+                        <li>No canto superior direito, clica-se e arrasta-se a ferramenta "Régua" para a tela,
+                            posicionando-a sobre a linha horizontal pontilhada para fazer medições de distância.</li>
+                    </ul>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Análise Prática do Simulador PhET</h3>
+                    <p>A partir da manipulação da Seta no ambiente virtual, o aluno deve observar os fenômenos e
+                        responder aos seguintes questionamentos:</p>
+
+                    <ol style="font-size: 1.8rem; padding-left: 2.5rem; margin-top: 2.5rem;">
+                        <li style="margin-bottom: 2.5rem;">
+                            Com o mouse, arrasta-se a base da Seta para mais perto e, em seguida, para mais longe do
+                            espelho. Utilizando a régua, mede-se a distância entre a Seta e o espelho e depois a
+                            distância entre o espelho e a imagem formada. O que se observa ao comparar esses dois
+                            valores numéricos? A qual propriedade esse resultado está relacionado?
+                        </li>
+                        <li style="margin-bottom: 2.5rem;">
+                            Clica-se na ponta superior da Seta e arrasta-se para baixo, cruzando a linha pontilhada,
+                            fazendo com que a Seta aponte para o chão. Observa-se o comportamento da imagem no espelho
+                            durante esse movimento. A imagem fica de cabeça para baixo em relação ao objeto real que a
+                            gerou? Com base nessa constatação, como essa imagem pode ser classificada?
+                        </li>
+                        <li style="margin-bottom: 2.5rem;">
+                            No simulador, os prolongamentos dos raios refletidos (linhas tracejadas) encontram-se em um
+                            ponto atrás do espelho, criando a impressão de que a luz parte dali. Como se classifica essa
+                            imagem que parece ser a origem dos raios, mas é formada apenas por cruzamentos imaginários?
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+
+
+
+            <hr style="margin: 5rem 0;">
+
+            <h2>Bibliografia Consultada e Recomendações</h2>
+            <ul class="content-list" style="color: #475569;">
+                <li>PIETROCOLA, M. et al. Física em Contextos. Vol 2. São Paulo: Ed do Brasil, 2016.</li>
+                <li>BONJORNO e autores. Física: Termologia. Óptica. Ondulatória 2º ano. FTD, 2016.</li>
+                <li>RAMALHO, F.; NICOLAU, F.; TOLEDO, R. Os Fundamentos da Física. Vol 2. São Paulo: Moderna, 2016.</li>
+                <li>SAMPAIO, J. L.; CALÇADA, C. S. Física Clássica. Vol 2. São Paulo: Atual, 2016.</li>
+                <li>HELOU, R.; NEWTON, V.; GUALTER, B. Tópicos de Física. Vol 2. São Paulo: Saraiva, 2016.</li>
+            </ul>
+
+            <hr style="margin: 5rem 0;">
+
+            <h2>Questionário de Consolidação</h2>
+            {% if resposta.final_respondida %}
+            <div class="bloqueado">🔒 Encontro finalizado. Solicite ao professor para alterar o status caso deseje corrigir.</div>
+            <button type="button" class="btn" onclick="window.location.href='{% url 'home' %}'">Voltar à Página Inicial</button>
+            {% else %}
+            <form onsubmit="finalizarEncontro(event)">
+                <label for="resposta-final" style="font-weight: 700; color: var(--dark-blue);">
+                    <p>Ao posicionar um objeto diante de um espelho plano, qual relação existe entre a distância do
+                        objeto ao espelho e a distância da imagem? Se o objeto for apontado para baixo, a imagem
+                        aparecerá de cabeça para baixo ou permanecerá na posição "direita"? Quando os prolongamentos dos
+                        raios de luz parecem se encontrar atrás do espelho, dando a impressão de que a luz parte dali,
+                        como se classifica essa imagem gerada por cruzamentos imaginários?</p>
+                </label>
+                <textarea id="resposta-final" required
+                    placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Finalizar Encontro</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+        // Função para envio AJAX ao Backend Django
+        async function postResposta(tipo, texto) {
+            const formData = new FormData();
+            formData.append('numero_encontro', 2);
+            formData.append('tipo_pergunta', tipo);
+            formData.append('resposta', texto);
+
+            return fetch('/gravar_resposta/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            });
+        }
+
+        // Feedback das questões
+        async function verificarResposta(elementoClicado, idCaixaResolucao, isCorreta, idExercicio) {
+            const caixaResolucao = document.getElementById(idCaixaResolucao);
+            caixaResolucao.classList.remove('resposta-correta', 'resposta-incorreta');
+
+            if (isCorreta) {
+                caixaResolucao.classList.add('resposta-correta');
+                elementoClicado.classList.add('resposta-correta');
+            } else {
+                caixaResolucao.classList.add('resposta-incorreta');
+                elementoClicado.classList.add('resposta-incorreta');
+            }
+
+            caixaResolucao.classList.add('visible');
+            const alternativas = elementoClicado.parentElement.children;
+
+            for (let i = 0; i < alternativas.length; i++) {
+                alternativas[i].classList.add('desabilitado');
+            }
+
+            const textoAlternativa = elementoClicado.innerText;
+            const status = isCorreta ? "Correta" : "Incorreta";
+            const respostaCompleta = status + " - " + textoAlternativa;
+
+            try {
+                await postResposta('exercicio_fixacao_' + idExercicio, respostaCompleta);
+            } catch (erro) {
+                console.error("Falha silenciosa no envio do log do exercício");
+            }
+        }
+
+        // Liberação de Abas
+        async function avancarParaConteudo(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-prob').value;
+            const response = await postResposta('inicial', texto);
+
+            if (response.ok || !response.ok) {
+                document.getElementById('tela-problematizacao').classList.add('hidden');
+                document.getElementById('tela-conteudo').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function avancarParaConteudoSemSalvar() {
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function finalizarEncontro(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-final').value;
+            const response = await postResposta('final', texto);
+
+            if (response.ok) {
+                alert("Respostas gravadas com sucesso no banco de dados.");
+                window.location.href = "{% url 'home' %}";
+            }
+        }
+
+        // Motores de Simulação Física em Canvas
+        document.addEventListener("DOMContentLoaded", function () {
+            iniciarSimuladorTiposReflexao();
+            iniciarSimuladorLeisReflexao();
+            iniciarSimuladorCampoGeometrico();
+            iniciarSimuladorCampoVisual();
+            iniciarSimuladorCinematica();
+            iniciarSimuladorAssociacaoDinamica();
+        });
+
+
+
+
+        function iniciarSimuladorTiposReflexao() {
+            const canvasTipos = document.getElementById('canvas-reflexao-tipos');
+            const ctxTipos = canvasTipos ? canvasTipos.getContext('2d') : null;
+            let valSlider = 0;
+            const widthTipos = 800;
+            const heightTipos = 400;
+            const classesN = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12'];
+            const raValues = [0.025, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.3, 12.5, 25, 50];
+            const visualFator = [0, 0.02, 0.06, 0.12, 0.2, 0.3, 0.5, 0.7, 0.85, 1.0, 1.2, 1.5];
+
+            if (canvasTipos) {
+                canvasTipos.width = widthTipos;
+                canvasTipos.height = heightTipos;
+                const sliderRugosidade = document.getElementById('slider-rugosidade');
+                const displayRugosidade = document.getElementById('valor-rugosidade');
+
+                const atualizarDisplay = (indice) => {
+                    displayRugosidade.textContent = classesN[indice] + ' (Rugosidade Média Ra = ' + raValues[indice] + ' µm)';
+                };
+
+                if (sliderRugosidade && displayRugosidade) {
+                    sliderRugosidade.addEventListener('input', function () {
+                        valSlider = parseInt(this.value);
+                        let indice = Math.floor((valSlider / 100) * 11);
+                        atualizarDisplay(indice);
+                        drawTiposReflexao(indice);
+                    });
+                    let indiceInicial = Math.floor((valSlider / 100) * 11);
+                    atualizarDisplay(indiceInicial);
+                }
+            }
+
+            function drawTiposReflexao(indice = 0) {
+                if (!ctxTipos) return;
+                ctxTipos.clearRect(0, 0, widthTipos, heightTipos);
+
+                let fator = visualFator[indice];
+
+                ctxTipos.beginPath();
+                ctxTipos.moveTo(50, 300);
+                for (let x = 50; x <= 750; x += 10) {
+                    let yOffset = fator === 0 ? 0 : (Math.random() - 0.5) * fator * 30;
+                    ctxTipos.lineTo(x, 300 + yOffset);
+                }
+
+                ctxTipos.lineWidth = 4;
+                ctxTipos.strokeStyle = '#64748b';
+                ctxTipos.stroke();
+                ctxTipos.fillStyle = 'rgba(148, 163, 184, 0.2)';
+                ctxTipos.lineTo(750, 400);
+                ctxTipos.lineTo(50, 400);
+                ctxTipos.fill();
+
+                const incidentAngle = Math.PI / 4;
+                const numRays = 5;
+                const raySpacing = 60;
+                const startX = 200;
+
+                for (let i = 0; i < numRays; i++) {
+                    const hitX = startX + i * raySpacing;
+                    const hitY = 300 + (fator === 0 ? 0 : (Math.random() - 0.5) * fator * 30);
+                    const srcX = hitX - 200 * Math.cos(incidentAngle);
+                    const srcY = hitY - 200 * Math.sin(incidentAngle);
+
+                    ctxTipos.beginPath();
+                    ctxTipos.moveTo(srcX, srcY);
+                    ctxTipos.lineTo(hitX, hitY);
+                    ctxTipos.lineWidth = 3;
+                    ctxTipos.strokeStyle = '#f59e0b';
+                    ctxTipos.stroke();
+
+                    const midIncX = (srcX + hitX) / 2;
+                    const midIncY = (srcY + hitY) / 2;
+                    ctxTipos.beginPath();
+                    ctxTipos.moveTo(midIncX, midIncY);
+                    ctxTipos.lineTo(midIncX - 12 * Math.cos(incidentAngle - Math.PI / 6), midIncY - 12 * Math.sin(incidentAngle - Math.PI / 6));
+                    ctxTipos.lineTo(midIncX - 12 * Math.cos(incidentAngle + Math.PI / 6), midIncY - 12 * Math.sin(incidentAngle + Math.PI / 6));
+                    ctxTipos.fillStyle = '#f59e0b';
+                    ctxTipos.fill();
+
+                    let refAngle = incidentAngle;
+                    if (fator > 0) {
+                        refAngle += (Math.random() - 0.5) * fator * Math.PI * 0.8;
+                        refAngle = Math.max(0.1, Math.min(Math.PI - 0.1, refAngle));
+                    }
+
+                    const endX = hitX + 250 * Math.cos(refAngle);
+                    const endY = hitY - 250 * Math.sin(refAngle);
+
+                    ctxTipos.beginPath();
+                    ctxTipos.moveTo(hitX, hitY);
+                    ctxTipos.lineTo(endX, endY);
+                    ctxTipos.strokeStyle = '#3b82f6';
+                    ctxTipos.stroke();
+
+                    ctxTipos.beginPath();
+                    ctxTipos.moveTo(endX, endY);
+                    ctxTipos.lineTo(endX - 12 * Math.cos(refAngle - Math.PI / 6), endY + 12 * Math.sin(refAngle - Math.PI / 6));
+                    ctxTipos.lineTo(endX - 12 * Math.cos(refAngle + Math.PI / 6), endY + 12 * Math.sin(refAngle + Math.PI / 6));
+                    ctxTipos.fillStyle = '#3b82f6';
+                    ctxTipos.fill();
+                }
+            }
+            drawTiposReflexao(0);
+        }
+
+
+
+
+
+        function iniciarSimuladorLeisReflexao() {
+            const canvasLeis = document.getElementById('canvas-leis-reflexao');
+            const ctxLeis = canvasLeis ? canvasLeis.getContext('2d') : null;
+            let angIncidencia = 45;
+            const widthLeis = 800;
+            const heightLeis = 400;
+            if (canvasLeis) {
+                canvasLeis.width = widthLeis;
+                canvasLeis.height = heightLeis;
+                const sliderAng = document.getElementById('slider-angulo');
+                const displayAng = document.getElementById('valor-angulo');
+                if (sliderAng && displayAng) {
+                    sliderAng.addEventListener('input', function () {
+                        angIncidencia = parseInt(this.value);
+                        displayAng.textContent = angIncidencia + '°';
+                        drawLeisReflexao();
+                    });
+                }
+            }
+            function drawLeisReflexao() {
+                if (!ctxLeis) return;
+                ctxLeis.clearRect(0, 0, widthLeis, heightLeis);
+                const originX = widthLeis / 2;
+                const originY = heightLeis - 80;
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(100, originY);
+                ctxLeis.lineTo(700, originY);
+                ctxLeis.lineWidth = 6;
+                ctxLeis.strokeStyle = '#334155';
+                ctxLeis.stroke();
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(originX, originY);
+                ctxLeis.lineTo(originX, 50);
+                ctxLeis.lineWidth = 2;
+                ctxLeis.setLineDash([10, 10]);
+                ctxLeis.strokeStyle = '#94a3b8';
+                ctxLeis.stroke();
+                ctxLeis.setLineDash([]);
+                ctxLeis.font = "bold 16px Inter";
+                ctxLeis.fillStyle = "#94a3b8";
+                ctxLeis.fillText("Normal (N)", originX - 40, 40);
+                const angRadInc = (90 + angIncidencia) * Math.PI / 180;
+                const length = 280;
+                const incX = originX + length * Math.cos(angRadInc);
+                const incY = originY - length * Math.sin(angRadInc);
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(incX, incY);
+                ctxLeis.lineTo(originX, originY);
+                ctxLeis.lineWidth = 4;
+                ctxLeis.strokeStyle = '#ef4444';
+                ctxLeis.stroke();
+                const midIncX = originX + (length / 2) * Math.cos(angRadInc);
+                const midIncY = originY - (length / 2) * Math.sin(angRadInc);
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(midIncX, midIncY);
+                ctxLeis.lineTo(midIncX + 12 * Math.cos(angRadInc - 0.5), midIncY - 12 * Math.sin(angRadInc - 0.5));
+                ctxLeis.lineTo(midIncX + 12 * Math.cos(angRadInc + 0.5), midIncY - 12 * Math.sin(angRadInc + 0.5));
+                ctxLeis.fillStyle = '#ef4444';
+                ctxLeis.fill();
+                ctxLeis.fillText("Rᵢ", incX + 15, incY + 25);
+                const angRadRef = (90 - angIncidencia) * Math.PI / 180;
+                const refX = originX + length * Math.cos(angRadRef);
+                const refY = originY - length * Math.sin(angRadRef);
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(originX, originY);
+                ctxLeis.lineTo(refX, refY);
+                ctxLeis.lineWidth = 4;
+                ctxLeis.strokeStyle = '#22c55e';
+                ctxLeis.stroke();
+                const tipRefX = originX + (length * 0.8) * Math.cos(angRadRef);
+                const tipRefY = originY - (length * 0.8) * Math.sin(angRadRef);
+                ctxLeis.beginPath();
+                ctxLeis.moveTo(tipRefX, tipRefY);
+                ctxLeis.lineTo(tipRefX - 12 * Math.cos(angRadRef - 0.5), tipRefY + 12 * Math.sin(angRadRef - 0.5));
+                ctxLeis.lineTo(tipRefX - 12 * Math.cos(angRadRef + 0.5), tipRefY + 12 * Math.sin(angRadRef + 0.5));
+                ctxLeis.fillStyle = '#22c55e';
+                ctxLeis.fill();
+                ctxLeis.fillText("Rᵣ", refX - 35, refY + 25);
+                const arcRadius = 60;
+                ctxLeis.beginPath();
+                ctxLeis.arc(originX, originY, arcRadius, 1.5 * Math.PI - angIncidencia * Math.PI / 180, 1.5 * Math.PI, false);
+                ctxLeis.lineWidth = 2;
+                ctxLeis.strokeStyle = '#ef4444';
+                ctxLeis.stroke();
+                ctxLeis.fillStyle = '#ef4444';
+                const midIncArc = 1.5 * Math.PI - (angIncidencia / 2) * (Math.PI / 180);
+                ctxLeis.fillText("i = " + angIncidencia + "°", originX + 75 * Math.cos(midIncArc) - 25, originY + 75 * Math.sin(midIncArc));
+                ctxLeis.beginPath();
+                ctxLeis.arc(originX, originY, arcRadius, 1.5 * Math.PI, 1.5 * Math.PI + angIncidencia * Math.PI / 180, false);
+                ctxLeis.strokeStyle = '#22c55e';
+                ctxLeis.stroke();
+                ctxLeis.fillStyle = '#22c55e';
+                const midRefArc = 1.5 * Math.PI + (angIncidencia / 2) * (Math.PI / 180);
+                ctxLeis.fillText("r = " + angIncidencia + "°", originX + 75 * Math.cos(midRefArc) - 10, originY + 75 * Math.sin(midRefArc));
+            }
+            drawLeisReflexao();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        function iniciarSimuladorCampoGeometrico() {
+            const canvas = document.getElementById('canvas-campo-geometrico');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            if (!ctx) return;
+            const w = 800, h = 400;
+            canvas.width = w;
+            canvas.height = h;
+            let obsX = 150, obsY = 100, mSize = 250;
+            const sY = document.getElementById('slider-obs-y');
+            const sX = document.getElementById('slider-obs-x');
+            const sM = document.getElementById('slider-espelho-tam');
+            if (sY) sY.addEventListener('input', e => { obsY = parseInt(e.target.value); draw(); });
+            if (sX) sX.addEventListener('input', e => { obsX = parseInt(e.target.value); draw(); });
+            if (sM) sM.addEventListener('input', e => { mSize = parseInt(e.target.value); draw(); });
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                const mY = 250;
+                const mX1 = 400 - mSize / 2;
+                const mX2 = 400 + mSize / 2;
+                const oY = mY - obsY;
+                const oLineY = mY + obsY;
+                const a1 = Math.atan2(mY - oLineY, mX1 - obsX);
+                const a2 = Math.atan2(mY - oLineY, mX2 - obsX);
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.2)';
+                ctx.beginPath();
+                ctx.moveTo(mX1, mY);
+                ctx.lineTo(mX1 + 1000 * Math.cos(a1), mY + 1000 * Math.sin(a1));
+                ctx.lineTo(mX2 + 1000 * Math.cos(a2), mY + 1000 * Math.sin(a2));
+                ctx.lineTo(mX2, mY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let x = mX1 + 10; x <= mX2; x += 15) {
+                    ctx.moveTo(x, mY);
+                    ctx.lineTo(x - 15, mY + 15);
+                }
+                ctx.stroke();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(mX1, mY);
+                ctx.lineTo(mX2, mY);
+                ctx.stroke();
+                ctx.setLineDash([6, 6]);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(obsX, oY);
+                ctx.lineTo(obsX, oLineY);
+                ctx.moveTo(0, mY);
+                ctx.lineTo(w, mY);
+                ctx.stroke();
+                ctx.strokeStyle = '#3b82f6';
+                ctx.beginPath();
+                ctx.moveTo(obsX, oLineY);
+                ctx.lineTo(mX1, mY);
+                ctx.moveTo(obsX, oLineY);
+                ctx.lineTo(mX2, mY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#22c55e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(obsX, oY);
+                ctx.lineTo(mX1, mY);
+                ctx.moveTo(obsX, oY);
+                ctx.lineTo(mX2, mY);
+                ctx.stroke();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.arc(obsX, oY, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(obsX, oLineY, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.font = "16px Inter";
+                ctx.fillText("O", obsX - 8, oY - 15);
+                ctx.fillText("O'", obsX - 8, oLineY + 20);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText("d", obsX - 20, mY - obsY / 2);
+                ctx.fillText("d", obsX - 20, mY + obsY / 2);
+                ctx.beginPath();
+                let dir = obsX < w / 2 ? 1 : -1;
+                ctx.moveTo(obsX, mY);
+                ctx.lineTo(obsX + 15 * dir, mY);
+                ctx.lineTo(obsX + 15 * dir, mY - 15);
+                ctx.stroke();
+                ctx.beginPath(); ctx.arc(obsX + 7 * dir, mY - 7, 2, 0, Math.PI * 2); ctx.fill();
+            }
+            draw();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        function iniciarSimuladorCampoVisual() {
+            const canvas = document.getElementById('canvas-campo-visual');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            if (!ctx) return;
+            const width = 800;
+            const height = 400;
+            canvas.width = width;
+            canvas.height = height;
+            const myCarX_Base = 550;
+            let myCarOffsetX = 0;
+            const myCarY = 200;
+            const colors = ['#ef4444', '#f59e0b', '#0ea5e9', '#8b5cf6', '#a3e635'];
+            const sizes = [{ w: 80, h: 150 }, { w: 90, h: 170 }, { w: 70, h: 140 }, { w: 100, h: 190 }];
+            let roadDashOffset = 0;
+            const roadSpeed = 4;
+            let currentTarget = { x: 350, y: height + 100, color: colors[0], size: sizes[0], isMerging: false, speed: 1.8 };
+            let gameOver = false;
+            let explosionTime = 0;
+            const leftLaneCenter = 350;
+            const rightLaneCenter = 550;
+            const slider = document.getElementById('slider-campo-visual');
+            if (slider) {
+                slider.addEventListener('input', function () {
+                    myCarOffsetX = parseInt(this.value);
+                });
+            }
+            function resetTarget() {
+                currentTarget.y = height + 100;
+                currentTarget.x = leftLaneCenter;
+                currentTarget.isMerging = false;
+                currentTarget.color = colors[Math.floor(Math.random() * colors.length)];
+                currentTarget.size = sizes[Math.floor(Math.random() * sizes.length)];
+                const corLegenda = document.getElementById('cor-legenda-alvo');
+                if (corLegenda) {
+                    corLegenda.style.backgroundColor = currentTarget.color;
+                }
+            }
+            function checkCollision(cx) {
+                let uL = cx - 45, uR = cx + 45, uT = myCarY - 80, uB = myCarY + 80;
+                let tL = currentTarget.x - currentTarget.size.w / 2, tR = currentTarget.x + currentTarget.size.w / 2;
+                let tT = currentTarget.y - currentTarget.size.h / 2, tB = currentTarget.y + currentTarget.size.h / 2;
+                return (uR > tL && uL < tR && uB > tT && uT < tB);
+            }
+            function animate() {
+                updateState();
+                drawCampoVisual();
+                requestAnimationFrame(animate);
+            }
+            function updateState() {
+                if (gameOver) {
+                    explosionTime++;
+                    if (explosionTime > 120) {
+                        gameOver = false;
+                        explosionTime = 0;
+                        resetTarget();
+                    }
+                    return;
+                }
+                roadDashOffset += roadSpeed;
+                if (roadDashOffset > 45) roadDashOffset = 0;
+                currentTarget.y -= currentTarget.speed;
+                const userFrontBumper = myCarY - 80;
+                if (!currentTarget.isMerging && (currentTarget.y + currentTarget.size.h / 2 < userFrontBumper)) {
+                    currentTarget.isMerging = true;
+                }
+                if (currentTarget.isMerging && currentTarget.x < rightLaneCenter) {
+                    currentTarget.x += 1.2;
+                }
+                if (currentTarget.y < -currentTarget.size.h - 50) {
+                    resetTarget();
+                }
+                const currentMyCarX = myCarX_Base + myCarOffsetX;
+                if (checkCollision(currentMyCarX)) {
+                    gameOver = true;
+                    explosionTime = 0;
+                }
+            }
+            function drawCampoVisual() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(0, 0, width, height);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.setLineDash([25, 20]);
+                ctx.lineDashOffset = -roadDashOffset;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(width / 2 + 50, 0);
+                ctx.lineTo(width / 2 + 50, height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const currentMyCarX = myCarX_Base + myCarOffsetX;
+                if (!gameOver) {
+                    ctx.fillStyle = '#1e3a8a';
+                    ctx.fillRect(currentMyCarX - 45, myCarY - 80, 90, 160);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = "bold 14px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Seu Carro", currentMyCarX, myCarY + 10);
+                    ctx.textAlign = "left";
+                }
+                const eyeX = currentMyCarX - 20;
+                const eyeY = myCarY - 10;
+                if (!gameOver) {
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.beginPath();
+                    ctx.arc(eyeX, eyeY, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                const mx1 = currentMyCarX - 45;
+                const my1 = myCarY - 45;
+                const mx2 = currentMyCarX - 75;
+                const my2 = myCarY - 40;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(mx1, my1);
+                ctx.lineTo(mx2, my2);
+                ctx.stroke();
+                ctx.strokeStyle = '#93c5fd';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                const dx = mx2 - mx1;
+                const dy = my2 - my1;
+                const lenSq = dx * dx + dy * dy;
+                const t = ((eyeX - mx1) * dx + (eyeY - my1) * dy) / lenSq;
+                const projX = mx1 + t * dx;
+                const projY = my1 + t * dy;
+                const virtX = 2 * projX - eyeX;
+                const virtY = 2 * projY - eyeY;
+                const angle1 = Math.atan2(my1 - virtY, mx1 - virtX);
+                const angle2 = Math.atan2(my2 - virtY, mx2 - virtX);
+                const limitDist = 1000;
+                const ex1 = mx1 + Math.cos(angle1) * limitDist;
+                const ey1 = my1 + Math.sin(angle1) * limitDist;
+                const ex2 = mx2 + Math.cos(angle2) * limitDist;
+                const ey2 = my2 + Math.sin(angle2) * limitDist;
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.15)';
+                ctx.beginPath();
+                ctx.moveTo(mx1, my1);
+                ctx.lineTo(ex1, ey1);
+                ctx.lineTo(ex2, ey2);
+                ctx.lineTo(mx2, my2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#f59e0b';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(eyeX, eyeY);
+                ctx.lineTo(mx1, my1);
+                ctx.moveTo(eyeX, eyeY);
+                ctx.lineTo(mx2, my2);
+                ctx.stroke();
+                ctx.strokeStyle = '#f472b6';
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(mx1, my1);
+                ctx.lineTo(virtX, virtY);
+                ctx.moveTo(mx2, my2);
+                ctx.lineTo(virtX, virtY);
+                ctx.stroke();
+                ctx.fillStyle = '#f472b6';
+                ctx.beginPath();
+                ctx.arc(virtX, virtY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.setLineDash([]);
+                if (!gameOver) {
+                    const cw = currentTarget.size.w;
+                    const ch = currentTarget.size.h;
+                    const cx = currentTarget.x - cw / 2;
+                    const cy = currentTarget.y - ch / 2;
+                    ctx.fillStyle = currentTarget.color;
+                    ctx.fillRect(cx, cy, cw, ch);
+                    const userRearBumper = myCarY + 80;
+                    if (currentTarget.y > userRearBumper - ch / 2) {
+                        let a1 = angle1;
+                        let a2 = angle2;
+                        if (a1 < 0) a1 += 2 * Math.PI;
+                        if (a2 < 0) a2 += 2 * Math.PI;
+                        const minA = Math.min(a1, a2);
+                        const maxA = Math.max(a1, a2);
+                        const targetAngle = Math.atan2(currentTarget.y - virtY, currentTarget.x - virtX);
+                        let ta = targetAngle < 0 ? targetAngle + 2 * Math.PI : targetAngle;
+                        let isVisibleOnMirror = (ta >= minA && ta <= maxA);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = "bold 15px Inter";
+                        ctx.textAlign = "center";
+                        if (isVisibleOnMirror) {
+                            ctx.fillText("VISÍVEL", currentTarget.x, currentTarget.y);
+                            ctx.fillStyle = '#22c55e';
+                            ctx.fillRect(currentTarget.x - 30, currentTarget.y + 10, 60, 4);
+                        } else {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillText("PONTO", currentTarget.x, currentTarget.y - 10);
+                            ctx.fillText("CEGO", currentTarget.x, currentTarget.y + 10);
+                            ctx.strokeStyle = '#ef4444';
+                            ctx.lineWidth = 4;
+                            ctx.beginPath();
+                            ctx.moveTo(currentTarget.x - 20, currentTarget.y + 20);
+                            ctx.lineTo(currentTarget.x + 20, currentTarget.y + 45);
+                            ctx.moveTo(currentTarget.x + 20, currentTarget.y + 20);
+                            ctx.lineTo(currentTarget.x - 20, currentTarget.y + 45);
+                            ctx.stroke();
+                        }
+                        ctx.textAlign = "left";
+                    } else {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = "bold 15px Inter";
+                        ctx.textAlign = "center";
+                        ctx.fillText("VISÍVEL", currentTarget.x, currentTarget.y);
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.fillRect(currentTarget.x - 30, currentTarget.y + 10, 60, 4);
+                        ctx.textAlign = "left";
+                    }
+                } else {
+                    const midX = (currentMyCarX + currentTarget.x) / 2;
+                    const midY = (myCarY + currentTarget.y) / 2;
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath(); ctx.arc(midX, midY, 60 + Math.random() * 20, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath(); ctx.arc(midX + Math.random() * 20 - 10, midY + Math.random() * 20 - 10, 40, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.arc(midX + Math.random() * 10 - 5, midY + Math.random() * 10 - 5, 20, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = "bold 40px Inter";
+                    ctx.textAlign = "center";
+                    ctx.fillText("GAME OVER", width / 2, height / 2);
+                    ctx.textAlign = "left";
+                }
+            }
+            animate();
+        }
+
+
+
+
+
+
+
+
+
+
+
+        function iniciarSimuladorCinematica() {
+            const cvs = document.getElementById('canvas-cinematica');
+            const ctx = cvs ? cvs.getContext('2d') : null;
+            if (!ctx) return;
+            let espX = 200;
+            const objX_math = 0;
+            const offsetVis = 50;
+            cvs.width = 800;
+            cvs.height = 400;
+            const sEsp = document.getElementById('slider-espelho');
+            const vEsp = document.getElementById('valor-espelho');
+            const dDist = document.getElementById('dist-obj-esp');
+            const dImg = document.getElementById('pos-imagem');
+            if (sEsp) {
+                sEsp.addEventListener('input', e => {
+                    espX = parseInt(e.target.value);
+                    let dist = espX - objX_math;
+                    let imgX = espX + dist;
+                    if (vEsp) vEsp.textContent = espX + ' cm';
+                    if (dDist) dDist.textContent = dist + ' cm';
+                    if (dImg) dImg.textContent = imgX + ' cm';
+                    draw();
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, 800, 400);
+                const eixoY = 320;
+                ctx.beginPath(); ctx.moveTo(0, eixoY); ctx.lineTo(800, eixoY);
+                ctx.lineWidth = 2; ctx.strokeStyle = '#94a3b8'; ctx.stroke();
+                ctx.fillStyle = '#64748b';
+                ctx.font = "12px Inter";
+                ctx.textAlign = "center";
+                for (let i = 0; i <= 700; i += 50) {
+                    let posX = i + offsetVis;
+                    ctx.beginPath(); ctx.moveTo(posX, eixoY); ctx.lineTo(posX, eixoY + 10); ctx.stroke();
+                    ctx.fillText(i, posX, eixoY + 25);
+                }
+                ctx.font = "bold 12px Inter";
+                ctx.fillText("Posicao (cm)", 740, eixoY - 15);
+                let dist = espX - objX_math;
+                let imgX_math = espX + dist;
+                let pxObj = objX_math + offsetVis;
+                let pxEsp = espX + offsetVis;
+                let pxImg = imgX_math + offsetVis;
+                ctx.fillStyle = '#1e3a8a'; ctx.fillRect(pxObj - 15, eixoY - 100, 30, 100);
+                ctx.beginPath(); ctx.arc(pxObj, eixoY - 120, 20, 0, 2 * Math.PI); ctx.fill();
+                ctx.font = "bold 14px Inter"; ctx.fillText("Objeto", pxObj, eixoY - 150);
+                ctx.beginPath(); ctx.moveTo(pxEsp, eixoY - 180); ctx.lineTo(pxEsp, eixoY);
+                ctx.lineWidth = 6; ctx.strokeStyle = '#64748b'; ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pxEsp, eixoY - 180); ctx.lineTo(pxEsp, eixoY);
+                ctx.lineWidth = 2; ctx.strokeStyle = '#93c5fd'; ctx.stroke();
+                ctx.strokeStyle = '#64748b';
+                for (let k = eixoY - 170; k < eixoY; k += 20) {
+                    ctx.beginPath(); ctx.moveTo(pxEsp, k); ctx.lineTo(pxEsp + 10, k + 10);
+                    ctx.lineWidth = 1; ctx.stroke();
+                }
+                ctx.fillStyle = "#f59e0b"; ctx.fillText("Espelho", pxEsp, eixoY - 200);
+                ctx.fillStyle = '#22c55e'; ctx.globalAlpha = 0.5;
+                ctx.fillRect(pxImg - 15, eixoY - 100, 30, 100);
+                ctx.beginPath(); ctx.arc(pxImg, eixoY - 120, 20, 0, 2 * Math.PI); ctx.fill();
+                ctx.globalAlpha = 1.0; ctx.fillText("Imagem", pxImg, eixoY - 150);
+                const cotaY = eixoY - 50;
+                ctx.setLineDash([5, 5]); ctx.lineWidth = 1; ctx.strokeStyle = '#22c55e';
+                ctx.beginPath(); ctx.moveTo(pxObj, cotaY); ctx.lineTo(pxEsp, cotaY); ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText("d = " + dist + " cm", pxObj + dist / 2, cotaY - 10);
+                ctx.beginPath(); ctx.moveTo(pxEsp, cotaY); ctx.lineTo(pxImg, cotaY); ctx.stroke();
+                ctx.fillText("d = " + dist + " cm", pxEsp + dist / 2, cotaY - 10);
+                ctx.setLineDash([]);
+                ctx.textAlign = "left";
+            }
+            draw();
+        }
+
+
+
+
+
+    </script>
+</body>
+
+</html>

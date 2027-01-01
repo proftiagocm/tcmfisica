@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/png" href="{% static 'img/chapeu-de-graduacao.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <title>Cadastro do Aluno</title>
+    
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background-color: #fafafa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 500px;
+            padding: 40px 30px;
+            border-radius: 8px;
+            background-color: rgb(49, 97, 169); /* Azul padrão do seu site */
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 2.8rem;
+        }
+        .field {
+            margin-bottom: 20px;
+        }
+        .field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.4rem;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1.6rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .field input:focus, .field select:focus {
+            outline: 3px solid #FED001; /* Amarelo padrão do seu site */
+        }
+        ::placeholder {
+            color: #aaa;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        .row .field {
+            flex: 1;
+        }
+        .confirm-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background-color: #FED001;
+            color: #1a1a1a;
+            font-weight: bold;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .confirm-button:hover {
+            background-color: #e5bb00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cadastro de Aluno</h1>
+        
+        <form onsubmit="submitForm(event)" method="POST" autocomplete="off">
+            {% csrf_token %}
+            
+            <div class="field">
+                <label for="nome">Nome Completo *</label>
+                <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required autocomplete="off">
+            </div>
+            
+            <div class="field">
+                <label for="email">E-mail *</label>
+                <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required autocomplete="off">
+            </div>
+            
+            <div class="field">
+                <label for="senha">Senha para acesso *</label>
+                <input type="password" id="senha" name="senha" placeholder="Crie uma senha" required autocomplete="new-password">
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="serie">Série (Opcional)</label>
+                    <select id="serie" name="serie">
+                        <option value="">Selecione...</option>
+                        <option value="1_ano">1º Ano</option>
+                        <option value="2_ano">2º Ano</option>
+                        <option value="3_ano">3º Ano</option>
+                    </select>
+                </div>
+                
+                <div class="field">
+                    <label for="turno">Turno (Opcional)</label>
+                    <select id="turno" name="turno">
+                        <option value="">Selecione...</option>
+                        <option value="manha">Manhã</option>
+                        <option value="tarde">Tarde</option>
+                        <option value="noite">Noite</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="confirm-button">Confirmar Matrícula</button>
+        </form>
+    </div>
+    
+    <script>
+        async function submitForm(event) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+    
+            try {
+                const response = await fetch("{% url 'matricula_aluno' %}", {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                });
+                const responseData = await response.json(); 
+    
+                if (responseData.status === 'success') {
+                    alert('Matrícula realizada com sucesso!! Faça seu login agora.');
+                    window.location.href = "{% url 'login_aluno' %}"; 
+                } else {
+                    alert(responseData.message);
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao realizar matrícula.');
+            }
+        }
+    </script>
+</body>
+</html>

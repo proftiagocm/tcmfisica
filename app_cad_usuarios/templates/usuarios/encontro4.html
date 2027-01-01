@@ -1,0 +1,1635 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontro 4 - Reflexão em Espelhos Esféricos</title>
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Estilos de Validação de Resposta */
+        .resposta-correta {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+
+        .resposta-incorreta {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        .alternativas li.desabilitado {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        :root {
+            --primary-color: #FED001;
+            --dark-blue: rgb(49, 97, 169);
+            --bg-light: #fafafa;
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: #333;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        p,
+        li,
+        span,
+        label {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        strong,
+        b {
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .header {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3.6rem;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .header p {
+            font-size: 2rem;
+            color: #e0e7ff;
+            margin-top: 1rem;
+        }
+
+        .card-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 4rem;
+            margin-top: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-top: 4rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 2.4rem;
+            color: #1a1a1a;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h4 {
+            font-size: 2rem;
+            color: #1a1a1a;
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-box {
+            background-color: #eef4fc;
+            border-left: 4px solid var(--dark-blue);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 1.6rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            font-size: 1.7rem;
+        }
+
+        .info-box ul {
+            margin-top: 1.5rem;
+            margin-bottom: 0;
+        }
+
+        .bloqueado {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 2rem;
+            border-radius: 8px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            font-size: 1.8rem;
+            padding: 1.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(254, 208, 1, 0.3);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #1a1a1a;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: #e5bb00;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .figure-container {
+            margin: 4rem 0;
+            text-align: center;
+            background-color: white;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .figure-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .figure-caption {
+            font-size: 1.5rem;
+            color: #64748b;
+            font-style: italic;
+            margin-top: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .content-list {
+            padding-left: 2.5rem;
+        }
+
+        .content-list li {
+            margin-bottom: 1.5rem;
+        }
+
+        .exercise-box {
+            background-color: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 3.5rem;
+            margin: 5rem 0;
+            border-radius: 4px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .exercise-box h3 {
+            margin-top: 0;
+            color: #0369a1;
+            font-size: 2.4rem;
+        }
+
+        .alternativas {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .alternativas li {
+            background-color: #ffffff;
+            padding: 2rem;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+        }
+
+        .alternativas li:hover {
+            background-color: #f0f9ff;
+            border-color: #7dd3fc;
+            transform: translateX(8px);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            padding: 3rem;
+            margin-top: 3rem;
+            border-radius: 4px;
+        }
+
+        .solution-box.visible {
+            display: block;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .math-box {
+            background: white;
+            padding: 2rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 2.5rem 0;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+            overflow-x: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animacao-box {
+            background-color: white;
+            padding: 3rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin: 5rem 0;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .animacao-title {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            color: var(--dark-blue);
+            text-align: center;
+            width: 100%;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+
+        canvas {
+            border: 1px solid #cbd5e1;
+            background-color: #f1f5f9;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            border-radius: 4px;
+            cursor: crosshair;
+        }
+
+        .controls-panel {
+            margin-top: 3rem;
+            padding: 2rem;
+            background-color: #eef4fc;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        input[type=range] {
+            flex-grow: 1;
+            cursor: pointer;
+            height: 8px;
+            border-radius: 4px;
+            background: #cbd5e1;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--dark-blue);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .value-display {
+            font-weight: 700;
+            color: var(--dark-blue);
+            min-width: 80px;
+            text-align: right;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .legend {
+            margin-top: 2.5rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3rem;
+            width: 100%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.6rem;
+            color: #333;
+            background: #f8fafc;
+            padding: 0.8rem 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .color-box {
+            width: 24px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        blockquote {
+            border-left: 5px solid var(--primary-color);
+            margin: 3rem 0;
+            padding: 2rem 3rem;
+            background-color: #fffbeb;
+            font-style: italic;
+            border-radius: 0 4px 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Encontro 4: Reflexão em Espelhos Esféricos</h1>
+        <p>Óptica Geométrica, Propriedades da Calota e Formação de Imagens Virtuais e Reais</p>
+    </header>
+    
+    <main class="container">
+        <!-- PROBLEMATIZAÇÃO -->
+        <section id="tela-problematizacao" class="card-panel">
+            <h2>Problematização Inicial</h2>
+            <p>Quando você vai ao dentista, ele utiliza um pequeno espelho metálico, ligeiramente côncavo, para formar uma imagem ampliada e enxergar detalhes minúsculos. Já no retrovisor lateral de um carro acontece o oposto: o espelho é convexo, fazendo com que os objetos pareçam menores, mas permitindo enxergar uma área muito maior.</p>
+            <p><strong>Reflita: Como você acha que a simples inversão na curvatura do espelho (fundo ou saltado) muda completamente o comportamento da luz, permitindo ampliar um dente ou encolher um caminhão inteiro?</strong></p>
+            
+            {% if resposta.prob_respondida %}
+            <div class="bloqueado">
+                🔒 Questão enviada. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="avancarParaConteudoSemSalvar()">Avançar para o Conteúdo</button>
+            {% else %}
+            <form onsubmit="avancarParaConteudo(event)">
+                <label for="resposta-prob" style="font-weight: 700; color: var(--dark-blue);">Formule uma hipótese a partir das suas vivências para a problematização acima:</label>
+                <textarea id="resposta-prob" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Iniciar Estudo</button>
+            </form>
+            {% endif %}
+        </section>
+        
+        <!-- CONTEÚDO -->
+        <section id="tela-conteudo" class="card-panel hidden">
+            <div class="info-box">
+                <p><strong>Duração Planejada:</strong> 2 aulas (100 minutos)</p>
+                <p><strong>Objetivos de Aprendizagem:</strong> Identificar as partes dos espelhos esféricos, entender como os raios de luz se comportam e saber determinar o tipo de imagem formada (real ou virtual, direita ou invertida).</p>
+                <p><strong>Ferramentas Tecnológicas:</strong> Simulador PhET de Óptica Geométrica e simulador interativo de espelhos.</p>
+            </div>
+            
+            <h2>Momento 1: A Curvatura no Dia a Dia</h2>
+            <p>Quando você vai ao dentista, ele não olha diretamente para todos os seus dentes. Em vez disso, utiliza um pequeno espelho metálico preso a uma haste para observar regiões difíceis, como a parte de trás dos dentes. Esse espelho não é plano como o de casa: ele é ligeiramente côncavo, o que permite formar uma imagem ampliada quando está próximo do dente. É por isso que o dentista consegue enxergar detalhes minúsculos com tanta clareza.</p>
+            <div class="figure-container">
+                <img src="{% static 'img/img030.png' %}" alt="Espelho odontológico côncavo ampliando um dente">
+                <p class="figure-caption">Espelho odontológico côncavo formando uma imagem ampliada para facilitar o trabalho do dentista.</p>
+            </div>
+            <p>Um efeito semelhante ocorre nos espelhos de maquiagem ou de barbear. Eles também são côncavos e projetam o rosto do usuário de maneira ampliada, permitindo visualizar imperfeições e pequenos detalhes da pele com precisão muito maior que um espelho comum.</p>
+            <div class="figure-container">
+                <img src="{% static 'img/img027.png' %}" alt="Mulher se maquiando diante de um espelho côncavo">
+                <p class="figure-caption">Mulher se maquiando diante de um espelho côncavo, que amplia a imagem do olho para facilitar a visualização dos detalhes.</p>
+            </div>
+            <p>Agora pense no retrovisor lateral de um carro. Ali acontece o oposto: o espelho é convexo, fazendo com que os objetos pareçam menores, mas permitindo enxergar uma área muito maior ao redor do veículo.</p>
+            <div class="figure-container">
+                <img src="{% static 'img/img031.png' %}" alt="Espelho convexo em um retrovisor de carro">
+                <p class="figure-caption">Espelho convexo aumentando o campo de visão em um retrovisor de carro.</p>
+            </div>
+            <p>Essa mesma característica é aproveitada em espelhos de segurança e monitoramento — muito comuns no alto de paredes em lojas, supermercados, garagens e cruzamentos perigosos. Ao curvar-se para fora, o espelho convexo reduz o tamanho dos objetos, englobando um panorama visual muito mais vasto.</p>
+            <div class="figure-container">
+                <img src="{% static 'img/img032.png' %}" alt="Objeto refletido em um espelho convexo">
+                <p class="figure-caption">Objeto refletido em um espelho convexo, formando uma imagem menor, direita e com campo de visão ampliado. (Fonte: <a href="https://pt.wikipedia.org/wiki/Espelho_convexo" target="_blank">Wikipedia</a>)</p>
+            </div>
+            <p>Esses quatro exemplos mostram como a curvatura do espelho muda completamente a forma como vemos o mundo. Diferentemente dos espelhos planos, que apenas reproduzem a imagem sem alteração de tamanho, os espelhos esféricos — côncavos e convexos — permitem ampliar ou reduzir as imagens conforme a necessidade. É justamente essa capacidade que os torna tão importantes em aplicações que vão desde a medicina até a segurança e a tecnologia.</p>
+
+            <h2>Momento 2: A Estrutura dos Espelhos Esféricos</h2>
+            <p>Diferente do espelho plano, a estrutura geométrica dos espelhos curvos é derivada de uma seção transversal de uma esfera maciça. Imagine uma bola oca cortada: o "tampão" retirado recebe o nome de <strong>calota esférica</strong>. Essa calota subdivide-se em duas tipologias fundamentais, a depender de qual face foi revestida por material polido (prata ou alumínio): a face interna (<strong>espelho côncavo</strong>) e a face externa (<strong>espelho convexo</strong>).</p>
+            
+            <div class="figure-container">
+                <img src="{% static 'img/espelho_esferico.png' %}" alt="Ilustração de uma esfera sendo cortada e separando o espelho Côncavo do Convexo">
+                <p class="figure-caption">Figura 4.1: Secção de uma esfera gerando a calota. A luz incide por fora no modelo convexo e por dentro no modelo côncavo.</p>
+            </div>
+
+            <p>A fundamentação matemática da calota esférica estabelece os seguintes parâmetros geométricos inseparáveis:</p>
+            <ul class="content-list">
+                <li><strong>Centro de curvatura (<i>C</i>):</strong> É o centro exato da esfera original que deu origem à calota refletora.</li>
+                <li><strong>Vértice (<i>V</i>):</strong> É o ponto exato da "barriga" ou do pólo da calota esférica.</li>
+                <li><strong>Raio de curvatura (<i>R</i>):</strong> Corresponde ao próprio raio métrico da esfera maciça original.</li>
+                <li><strong>Eixo Principal:</strong> A linha imaginária retilínea que atravessa horizontalmente os pontos <i>C</i> e <i>V</i>.</li>
+                <li><strong>Ângulo de abertura (<i>&alpha;</i>):</strong> O ângulo tridimensional que mede o "tamanho" angular do pedaço cortado da esfera. Para produzir imagens com total nitidez, esse ângulo deve ser pequeno (Condições de Gauss).</li>
+            </ul>
+
+            <h2>Momento 3: Propriedades e Raios Notáveis</h2>
+            <p>O estudo do comportamento da luz e o desenho de onde uma imagem irá surgir dependem das propriedades geométricas dos <strong>raios notáveis</strong>. Esses raios possuem comportamentos padronizados inalteráveis:</p>
+            <ul class="content-list">
+                <li><strong>Raio Paralelo:</strong> Todo raio de luz que incide de forma paralela ao eixo principal sofre reflexão em uma direção que cruza exatamente o Foco Principal (<i>F</i>). O módulo de distância do Foco é estabelecido pela relação <strong style="background-color: #fef08a; padding: 2px 8px; border-radius: 4px; font-size: 1.1em; color: #1e3a8a;"><i>f</i> = R / 2</strong> (bem na metade do caminho entre o Centro e o Vértice).
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-paralelo" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Raio Focal:</strong> Todo raio de luz cuja incidência ocorre numa direção que perpassa o foco (<i>F</i>) sofre reflexão de modo completamente paralelo em relação ao eixo principal (princípio da reversibilidade).
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-focal" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Raio no Vértice:</strong> Todo raio de luz que incide diretamente no Vértice (<i>V</i>) é refletido de maneira perfeitamente simétrica em relação ao eixo principal.
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-vertice" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Raio Central:</strong> O raio que passa por cima do Centro de Curvatura (<i>C</i>) reflete em cima dele mesmo, no exato caminho de volta.
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-central" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+            </ul>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador do Traçado Vetorial dos Raios Notáveis</p>
+                <p style="text-align: center; margin-bottom: 2rem; font-size: 1.6rem; color: #64748b;">Alterne entre espelho Côncavo ou Convexo e selecione os diferentes tipos de raios para observar a trajetória da luz refletida.</p>
+                <div class="radio-group" style="margin-bottom: 2rem;">
+                    <label class="radio-label"><input type="radio" name="mirror-type" value="concavo" checked> Espelho Côncavo</label>
+                    <label class="radio-label"><input type="radio" name="mirror-type" value="convexo"> Espelho Convexo</label>
+                </div>
+                <canvas id="canvas-raios"></canvas>
+                <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="ray-type" value="paralelo" checked> Raio Paralelo</label>
+                    <label class="radio-label"><input type="radio" name="ray-type" value="focal"> Raio Focal</label>
+                    <label class="radio-label"><input type="radio" name="ray-type" value="central"> Raio Central</label>
+                    <label class="radio-label"><input type="radio" name="ray-type" value="vertice"> Raio no Vértice</label>
+                </div>
+            </div>
+
+            <h2>Momento 4: Construção Geométrica de Imagens</h2>
+            <p>Quando posicionamos um objeto luminoso em frente ao espelho, os raios notáveis saem de sua ponta, batem na calota e se cruzam. A classificação morfológica das imagens geradas por esse cruzamento obedece aos seguintes critérios técnicos rigorosos:</p>
+            <ul class="content-list">
+                <li><strong>Natureza - Real:</strong> Ocorre quando há o cruzamento efetivo e físico dos próprios raios de luz na parte da frente do espelho. Essa imagem pode ser projetada na parede!
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-real" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Natureza - Virtual:</strong> Ocorre quando os raios se afastam na frente e o cruzamento acontece apenas através do prolongamento imaginário na parte "de trás" do espelho. Não pode ser projetada.
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-virtual" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Orientação:</strong> A imagem será <strong>Direita</strong> se mantiver a cabeça para cima (mesmo eixo do objeto) ou <strong>Invertida</strong> se virar de "cabeça para baixo".
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-orientacao" width="800" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>Proporção:</strong> Ela poderá ser classificada simplesmente como <strong>Maior, Igual ou Menor</strong> dependendo das medidas do seu corpo projetado.
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-proporcao" width="1200" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+            </ul>
+
+            <h3>Os Cinco Casos do Espelho Côncavo</h3>
+            <p>O poder de um espelho côncavo reside na sua mutabilidade. A formação da imagem varia dependendo inteiramente da coordenada do eixo principal em que o corpo é abandonado em frente a ele:</p>
+            <ul class="content-list">
+                <li><strong>1. Objeto DEPOIS do centro de curvatura:</strong> A imagem resultante é <strong>Real, Invertida e Menor</strong>. (Muito usado em telescópios e panelas solares).
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-caso1" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>2. Objeto SOBRE o centro de curvatura (<i>C</i>):</strong> A imagem resultante exata é <strong>Real, Invertida e Igual</strong> (do mesmo tamanho da matriz).
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-caso2" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>3. Objeto ENTRE o centro e o foco:</strong> A imagem resultante passa a ser <strong>Real, Invertida e Maior</strong>. (Casos de projetores de alta escala).
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-caso3" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>4. Objeto SOBRE o foco (<i>F</i>):</strong> A luz incide de tal forma que os raios rebatem paralelos infinitos. A imagem não é formada de modo definido, originando a classe de <strong>Imagem Imprópria</strong>.
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-caso4" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+                <li><strong>5. Objeto ENTRE o foco e o vértice (<i>V</i>):</strong> Ao quebrar o limite focal, os raios divergem severamente e a imagem materializa-se como <strong>Virtual, Direita e Maior</strong>. É este o famoso caso que explica a super-ampliação do espelho odontológico ou de maquiagem estética!
+    <div style="margin-top: 15px; text-align: center; margin-bottom: 20px;">
+        <canvas id="canvas-mini-caso5" width="400" height="200" style="border: 1px solid #cbd5e1; background-color: #f1f5f9; border-radius: 4px; max-width: 100%; height: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.05);"></canvas>
+    </div>
+</li>
+            </ul>
+
+            <h3>O Caso Único do Espelho Convexo</h3>
+            <p>Em contraste, o espelho convexo possui uma função e um comportamento estáticos. Independentemente da posição frontal do objeto, essa referida tipologia gera apenas um tipo de formação, sempre igual:</p>
+            <p>A imagem produzida apresenta-se <strong>obrigatoriamente Virtual, Menor e Direita</strong>. O fato de encolher sempre o objeto e mantê-lo em pé permite um aumento de campo periférico, ditando que sua aplicabilidade técnica primária e exclusiva resida na capacidade de ampliação angular do campo visual (Retrovisores de segurança em coletivos, portarias e carros).</p>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Simulador de Espelhos Esféricos</p>
+                <p style="text-align: center; margin-bottom: 2rem; font-size: 1.6rem; color: #64748b;">Mova o objeto (linha amarela) deslizando o controle de posição <i>p</i> e altere livremente o formato do espelho mexendo no Foco <i>f</i>. Verifique as trocas de imagens!</p>
+                <canvas id="canvas-bancada"></canvas>
+                <div class="controls-panel">
+                    <div class="radio-group" style="margin-bottom: 1.5rem;">
+                        <label class="radio-label"><input type="radio" name="bancada-mirror" value="concavo" checked> Espelho Côncavo</label>
+                        <label class="radio-label"><input type="radio" name="bancada-mirror" value="convexo"> Espelho Convexo</label>
+                    </div>
+                    <div class="control-group">
+                        <label for="slider-obj-pos" style="color: var(--dark-blue);">Posição Frontal do Objeto (<i>p</i>):</label>
+                        <input type="range" id="slider-obj-pos" min="20" max="400" step="2" value="300">
+                        <span id="valor-obj-pos" class="value-display">300 px</span>
+                    </div>
+                    <div class="control-group">
+                        <label id="label-slider-foco" for="slider-foco" style="color: var(--dark-blue);">Módulo da Distância Focal (|<i>f</i>|):</label>
+                        <input type="range" id="slider-foco" min="100" max="150" step="5" value="100">
+                        <span id="valor-foco" class="value-display">100 px</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Momento 5: Laboratório PhET - Óptica Geométrica</h2>
+            <p>Acesse o ambiente virtual de testes e consolide a teoria acima exposta ativando os feixes de luz nos espelhos.</p>
+            <div class="info-box">
+                <p><i>Passos de Laboratório:</i></p>
+                <ul class="content-list" style="margin-top: 1.5rem;">
+                    <li>1. Selecione a aba principal "Espelhos".</li>
+                    <li>2. No topo, modifique o tipo de lente para exibir a calota do espelho Côncavo ou Convexo.</li>
+                    <li>3. Mova as âncoras para distorcer o "raio de curvatura".</li>
+                    <li>4. Acenda os "Raios Principais" e movimente os objetos (lápis, pinguim) observando as inversões da imagem no espaço e os cruzamentos!</li>
+                </ul>
+            </div>
+            
+            <div class="figure-container" style="padding: 0; overflow: hidden; margin-bottom: 3rem; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+                <iframe src="{% url 'geometric_optics' %}" width="100%" height="600" scrolling="no" allowfullscreen style="border: none; border-radius: 8px; display: block;"></iframe>
+            </div>
+
+            <h2>Momento 6: Exercícios Resolvidos de Fixação</h2>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 4.1: Raio de Curvatura</h3>
+                <p>Um espelho esférico possui distância focal de 20 cm.</p>
+                <p>Qual é o valor do seu raio de curvatura?</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">a) 10 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">b) 20 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', true, 1)">c) 40 cm</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-1', false, 1)">d) 60 cm</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-1">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Para espelhos esféricos, vale a relação:<br><strong><i>f</i> = <i>R</i> / 2</strong></p>
+                    <p>Logo:<br><strong><i>R</i> = 2 &middot; <i>f</i> = 2 &middot; 20 = 40 cm</strong></p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra C.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 4.2: Espelho Côncavo</h3>
+                <p>Observe a afirmação:</p>
+                <p>“O tipo de imagem formada por um espelho côncavo depende da posição do objeto.”</p>
+                <p>Essa afirmação está correta ou incorreta?</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">a) Falsa, pois o espelho côncavo forma apenas imagens virtuais</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', true, 2)">b) Verdadeira, pois o espelho côncavo pode formar imagens reais ou virtuais</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">c) Falsa, pois o espelho côncavo não forma imagens definidas</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-2', false, 2)">d) Falsa, pois esse fenômeno só ocorre com luz infravermelha</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-2">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>A imagem formada por um espelho côncavo depende da posição do objeto em relação ao foco.<br><br>Objeto longe do espelho &rarr; imagem real<br>Objeto entre o foco e o espelho &rarr; imagem virtual<br><br>Portanto, o espelho côncavo pode formar tanto imagens reais quanto virtuais.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra B.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 4.3: O Espelho Parabólico</h3>
+                <p>Um espelho parabólico pode ser usado para cozinhar usando a luz do Sol.</p>
+                <div class="figure-container">
+                    <img src="{% static 'img/img028.png' %}" alt="Espelho parabólico concentrando a luz solar para cozinhar em uma panela" style="max-height: 100%; width: 100%; display: block; margin: 0 auto;">
+                    <p class="figure-caption">Forno solar parabólico em funcionamento.</p>
+                </div>
+                <p>Onde devemos colocar a panela para aproveitar melhor o calor?</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', true, 3)">a) No foco</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">b) No centro de curvatura</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">c) No vértice</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-3', false, 3)">d) Em qualquer posição</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-3">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Como os raios de luz do Sol incidem de uma distância extremamente grande, eles chegam à Terra paralelos ao eixo principal do espelho parabólico. Segundo o princípio dos raios notáveis, todo feixe de luz paralelo ao eixo de um espelho convergente é refletido diretamente para o seu <strong>Foco</strong>. Toda a energia e calor dos raios se concentra exatamente neste ponto.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra A.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 4.4: Espelho Convexo</h3>
+                <p>A imagem mostra pessoas refletidas em uma superfície curva voltada para fora, funcionando como um espelho convexo.</p>
+                <div class="figure-container" style="background: none; border: none; box-shadow: none; margin: 2rem 0; padding: 0;">
+                    <img src="{% static 'img/espelho_convexo.jpg' %}" alt="Pessoas refletidas em um espelho convexo" style="max-height: 400px; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+                </div>
+                <p>Esse tipo de espelho é usado em locais onde se deseja observar uma região maior do ambiente, como lojas, garagens e cruzamentos.</p>
+                <p>Com base nisso, a principal característica da imagem formada por um espelho convexo é:</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">a) Real, invertida e aumentada</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', true, 4)">b) Virtual, direita e reduzida</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">c) Real, direita e do mesmo tamanho</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-4', false, 4)">d) Virtual, invertida e aumentada</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-4">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>Diferentemente dos espelhos côncavos, que podem gerar imagens reais ou virtuais de vários tamanhos, o <strong>espelho convexo</strong> possui um único comportamento. Para qualquer objeto real, a imagem formada será sempre <strong>Virtual, Direita (não invertida) e Reduzida</strong>. É exatamente a redução do tamanho da imagem que permite ao espelho enquadrar um maior campo de visão.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra B.</p>
+                </div>
+            </div>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 4.5: Espelhos Parabólicos</h3>
+                <p>A imagem mostra antenas parabólicas e uma lanterna com refletor parabólico. Esses dispositivos utilizam espelhos com formato específico para controlar a propagação de ondas e luz.</p>
+                <div class="figure-container" style="background: none; border: none; box-shadow: none; margin: 2rem 0; padding: 0;">
+                    <img src="{% static 'img/img033.png' %}" alt="Antenas parabólicas e lanterna refletora" style="max-height: 400px; width: auto; object-fit: contain; display: block; margin: 0 auto; border-radius: 8px;">
+                </div>
+                <p>Com base nisso, assinale a alternativa correta:</p>
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">a) Em ambos os casos, o espelho espalha os sinais em todas as direções</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', true, 5)">b) A antena recebe sinais concentrados em um ponto, enquanto a lanterna produz um feixe mais direcionado</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">c) A lanterna concentra a luz em um ponto, enquanto a antena dispersa os sinais</li>
+                    <li onclick="verificarResposta(this, 'res-resolvido-5', false, 5)">d) O funcionamento não depende da forma do espelho</li>
+                </ul>
+                <div class="solution-box" id="res-resolvido-5">
+                    <h4 style="margin-top:0; color:var(--dark-blue); font-size:2.2rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 1rem;">Resolução</h4>
+                    <p>O espelho parabólico (ou esférico côncavo operando próximo ao eixo) obedece ao princípio da reversibilidade dos raios de luz. Nas <strong>antenas</strong>, as ondas chegam de muito longe (paralelas) e convergem para o <strong>foco</strong> (onde fica o receptor). Já na <strong>lanterna ou farol de carro</strong>, a fonte emissora fica no <strong>foco</strong>, emitindo raios divergentes que, ao refletirem na superfície curva, saem paralelos, permitindo iluminar longas distâncias sem dispersão severa.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.9rem;">Gabarito: Letra B.</p>
+                </div>
+            </div>
+
+            <hr style="margin: 6rem 0; border: none; border-top: 2px solid #cbd5e1;">
+            
+            <h2>Questionário de Consolidação</h2>
+            {% if resposta.final_respondida %}
+            <div class="bloqueado">
+                🔒 Encontro finalizado. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="window.location.href='{% url 'home' %}'">Voltar à Página Inicial</button>
+            {% else %}
+            <form onsubmit="finalizarEncontro(event)">
+                <label for="resposta-final" style="font-weight: 700; color: var(--dark-blue); font-size: 2.1rem; margin-bottom: 1rem;">
+                    Quando você vai ao dentista, ele utiliza um pequeno espelho metálico, ligeiramente côncavo, para formar uma imagem ampliada e enxergar detalhes minúsculos. Já no retrovisor lateral de um carro acontece o oposto: o espelho é convexo, fazendo com que os objetos pareçam menores, mas permitindo enxergar uma área muito maior.<br><br>
+                    Reflita: Como você acha que a simples inversão na curvatura do espelho (fundo ou saltado) muda completamente o comportamento da luz, permitindo ampliar um dente ou encolher um caminhão inteiro?
+                </label>
+                <textarea id="resposta-final" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn" >Enviar e Finalizar Encontro</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- SCRIPTS DE LÓGICA E INTERAÇÃO -->
+    <script>
+        async function verificarResposta(elementoClicado, idCaixaResolucao, isCorreta, idExercicio) {
+            const caixaResolucao = document.getElementById(idCaixaResolucao);
+            caixaResolucao.classList.remove('resposta-correta', 'resposta-incorreta');
+            if (isCorreta) {
+                caixaResolucao.classList.add('resposta-correta');
+                elementoClicado.classList.add('resposta-correta');
+            } else {
+                caixaResolucao.classList.add('resposta-incorreta');
+                elementoClicado.classList.add('resposta-incorreta');
+            }
+            caixaResolucao.classList.add('visible');
+            const alternativas = elementoClicado.parentElement.children;
+            for (let i = 0; i < alternativas.length; i++) {
+                alternativas[i].classList.add('desabilitado');
+            }
+            const textoAlternativa = elementoClicado.innerText;
+            const status = isCorreta ? "Correta_E4" : "Incorreta_E4";
+            const respostaCompleta = status + " - " + textoAlternativa;
+            try {
+                await postResposta('exercicio_fixacao_' + idExercicio, respostaCompleta);
+            } catch (erro) {
+                console.error("Erro no fetch de gravação.", erro);
+            }
+        }
+
+        async function postResposta(tipo, texto) {
+            const formData = new FormData();
+            formData.append('numero_encontro', 4);
+            formData.append('tipo_pergunta', tipo);
+            formData.append('resposta', texto);
+            return fetch('/gravar_resposta/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            });
+        }
+
+        async function avancarParaConteudo(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-prob').value;
+            const response = await postResposta('inicial', texto);
+            if (response.ok || !response.ok) {
+                document.getElementById('tela-problematizacao').classList.add('hidden');
+                document.getElementById('tela-conteudo').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function avancarParaConteudoSemSalvar() {
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function finalizarEncontro(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-final').value;
+            const response = await postResposta('final', texto);
+            if (response.ok || !response.ok) {
+                alert("Atividade concluída e dados arquivados!");
+                window.location.href = "{% url 'home' %}";
+            }
+        }
+
+        // --- SCRIPTS DAS ANIMAÇÕES CANVAS ORIGINAIS (Raio e Bancada) ---
+        document.addEventListener("DOMContentLoaded", function () {
+            // Animação dos Raios Notáveis
+            const canvasRaios = document.getElementById('canvas-raios');
+            const ctxRaios = canvasRaios ? canvasRaios.getContext('2d') : null;
+            let currentMirror = 'concavo';
+            let currentRay = 'paralelo';
+            const wR = 800; const hR = 500; const cxR = 400; const cyR = 250; const radiusR = 200;
+            
+            if (canvasRaios) {
+                canvasRaios.width = wR; canvasRaios.height = hR;
+                document.querySelectorAll('input[name="mirror-type"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => { currentMirror = e.target.value; drawRaios(); });
+                });
+                document.querySelectorAll('input[name="ray-type"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => { currentRay = e.target.value; drawRaios(); });
+                });
+            }
+            
+                        function drawRaios() {
+                if (!ctxRaios) return;
+                ctxRaios.clearRect(0, 0, wR, hR);
+                // Eixo Principal
+                ctxRaios.beginPath(); ctxRaios.moveTo(0, cyR); ctxRaios.lineTo(wR, cyR);
+                ctxRaios.strokeStyle = "#475569"; ctxRaios.lineWidth = 1; ctxRaios.stroke();
+                
+                // Objeto
+                const objX = 150; const objH = 60; const objY = cyR - objH;
+                ctxRaios.beginPath(); ctxRaios.moveTo(objX, cyR); ctxRaios.lineTo(objX, objY);
+                ctxRaios.strokeStyle = "#eab308"; ctxRaios.lineWidth = 4; ctxRaios.stroke();
+                
+                let mirrorCenter, vertex, focal;
+                ctxRaios.beginPath();
+                if (currentMirror === 'concavo') {
+                    mirrorCenter = cxR - radiusR; vertex = cxR; focal = cxR - radiusR / 2;
+                    ctxRaios.arc(mirrorCenter, cyR, radiusR, -1.2, 1.2);
+                } else {
+                    mirrorCenter = cxR + radiusR; vertex = cxR; focal = cxR + radiusR / 2;
+                    ctxRaios.arc(mirrorCenter, cyR, radiusR, 1.94, 4.34);
+                }
+                ctxRaios.lineWidth = 4; ctxRaios.strokeStyle = "#38bdf8"; ctxRaios.stroke();
+                
+                // Desenhar F, C, V
+                ctxRaios.fillStyle = "#0f172a";
+                [focal, mirrorCenter, vertex].forEach(pt => {
+                    ctxRaios.beginPath(); ctxRaios.arc(pt, cyR, 4, 0, 6.28); ctxRaios.fill();
+                });
+                ctxRaios.font = "16px Inter"; 
+                ctxRaios.fillText("F", focal - 5, cyR + 25); 
+                ctxRaios.fillText("C", mirrorCenter - 5, cyR + 25); 
+                ctxRaios.fillText("V", vertex - 5, cyR + 25);
+                
+                // Função Analítica para Intersecção Reta-Circunferência
+                function getHit(px, py, tx, ty) {
+                    let dx = tx - px; let dy = ty - py;
+                    let X = px - mirrorCenter; let Y = py - cyR;
+                    let A = dx*dx + dy*dy;
+                    let B = 2*(X*dx + Y*dy);
+                    let C = X*X + Y*Y - radiusR*radiusR;
+                    let delta = B*B - 4*A*C;
+                    if (delta < 0) return {x: tx, y: ty}; // Segurança
+                    let t1 = (-B - Math.sqrt(delta))/(2*A);
+                    let t2 = (-B + Math.sqrt(delta))/(2*A);
+                    let cands = [t1, t2].filter(t => t > 0);
+                    if(cands.length === 0) return {x: tx, y: ty};
+                    let best_t = cands[0];
+                    for (let t of cands) {
+                        let xt = px + t*dx;
+                        if (currentMirror === 'concavo' && xt > mirrorCenter) best_t = t;
+                        if (currentMirror === 'convexo' && xt < mirrorCenter) best_t = t;
+                    }
+                    return {x: px + best_t*dx, y: py + best_t*dy};
+                }
+
+                ctxRaios.beginPath();
+                let hit;
+                
+                if (currentMirror === 'concavo') {
+                    if (currentRay === 'paralelo') {
+                        hit = getHit(objX, objY, vertex, objY);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y + (cyR - hit.y) * (0 - hit.x) / (focal - hit.x));
+                    } else if (currentRay === 'focal') {
+                        hit = getHit(objX, objY, focal, cyR);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y);
+                    } else if (currentRay === 'central') {
+                        hit = getHit(objX, objY, mirrorCenter, cyR);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y + (objY - hit.y) * (0 - hit.x) / (objX - hit.x));
+                    } else if (currentRay === 'vertice') {
+                        hit = {x: vertex, y: cyR};
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y - (objY - hit.y) * (0 - hit.x) / (objX - hit.x));
+                    }
+                } else { // Convexo
+                    if (currentRay === 'paralelo') {
+                        hit = getHit(objX, objY, vertex, objY);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); ctxRaios.lineTo(focal, cyR);
+                        ctxRaios.setLineDash([5,5]); ctxRaios.stroke(); ctxRaios.setLineDash([]);
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y + (hit.y - cyR) * (0 - hit.x) / (hit.x - focal));
+                    } else if (currentRay === 'focal') {
+                        hit = getHit(objX, objY, focal, cyR);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); ctxRaios.lineTo(focal, cyR);
+                        ctxRaios.setLineDash([5,5]); ctxRaios.stroke(); ctxRaios.setLineDash([]);
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); ctxRaios.lineTo(0, hit.y);
+                    } else if (currentRay === 'central') {
+                        hit = getHit(objX, objY, mirrorCenter, cyR);
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); ctxRaios.lineTo(mirrorCenter, cyR);
+                        ctxRaios.setLineDash([5,5]); ctxRaios.stroke(); ctxRaios.setLineDash([]);
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y);
+                        ctxRaios.lineTo(0, hit.y + (objY - hit.y) * (0 - hit.x) / (objX - hit.x));
+                    } else if (currentRay === 'vertice') {
+                        hit = {x: vertex, y: cyR};
+                        ctxRaios.moveTo(objX, objY); ctxRaios.lineTo(hit.x, hit.y);
+                        ctxRaios.strokeStyle = "#ef4444"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+                        
+                        let m = -(cyR - objY) / (vertex - objX);
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); 
+                        ctxRaios.lineTo(mirrorCenter, hit.y + m * (mirrorCenter - hit.x));
+                        ctxRaios.setLineDash([5,5]); ctxRaios.stroke(); ctxRaios.setLineDash([]);
+                        
+                        ctxRaios.beginPath(); ctxRaios.moveTo(hit.x, hit.y); 
+                        ctxRaios.lineTo(0, hit.y + m * (0 - hit.x));
+                    }
+                }
+                ctxRaios.strokeStyle = "#22c55e"; ctxRaios.lineWidth = 2; ctxRaios.stroke();
+            }
+drawRaios();
+
+            // Animação da Bancada Óptica
+            const canvasBancada = document.getElementById('canvas-bancada');
+            const ctxBan = canvasBancada ? canvasBancada.getContext('2d') : null;
+            let pBan = 300; let fBan = 100;
+            const wBan = 900; const hBan = 500; const cyBan = 250; const vBan = 450;
+            
+            if (canvasBancada) {
+                canvasBancada.width = wBan; canvasBancada.height = hBan;
+                const sliderP = document.getElementById('slider-obj-pos'); const displayP = document.getElementById('valor-obj-pos');
+                const sliderF = document.getElementById('slider-foco'); const displayF = document.getElementById('valor-foco');
+                const radiosBancada = document.querySelectorAll('input[name="bancada-mirror"]');
+                
+                if (sliderP && displayP) {
+                    sliderP.addEventListener('input', function () { pBan = parseInt(this.value); displayP.textContent = pBan + ' px'; drawBancada(); });
+                }
+                if (sliderF && displayF) {
+                    sliderF.addEventListener('input', function () { 
+                        fBan = parseInt(this.value); 
+                        displayF.textContent = Math.abs(fBan) + ' px'; 
+                        drawBancada(); 
+                    });
+                }
+                if (radiosBancada) {
+                    radiosBancada.forEach(r => r.addEventListener('change', function(e) {
+                        if (e.target.value === 'concavo') {
+                            sliderF.min = 100;
+                            sliderF.max = 150;
+                            sliderF.value = 100;
+                            fBan = 100;
+                        } else {
+                            sliderF.min = -150;
+                            sliderF.max = -100;
+                            sliderF.value = -100;
+                            fBan = -100;
+                        }
+                        displayF.textContent = Math.abs(fBan) + ' px';
+                        drawBancada();
+                    }));
+                }
+            }
+            
+            function drawBancada() {
+                if (!ctxBan) return;
+                
+                // Suporte a High DPI para a Bancada
+                let dpr = window.devicePixelRatio || 1;
+                canvasBancada.width = wBan * dpr;
+                canvasBancada.height = hBan * dpr;
+                ctxBan.scale(dpr, dpr);
+                canvasBancada.style.width = wBan + 'px';
+                canvasBancada.style.height = hBan + 'px';
+
+                ctxBan.clearRect(0, 0, wBan, hBan);
+                ctxBan.beginPath(); ctxBan.moveTo(0, cyBan); ctxBan.lineTo(wBan, cyBan);
+                ctxBan.strokeStyle = "#475569"; ctxBan.lineWidth = 1; ctxBan.stroke();
+                
+                const focX = vBan - fBan; const cenX = vBan - 2 * fBan;
+                ctxBan.beginPath();
+                if (fBan > 0) { ctxBan.arc(cenX, cyBan, 2 * fBan, -1.2, 1.2); } 
+                else { ctxBan.arc(cenX, cyBan, Math.abs(2 * fBan), Math.PI - 1.2, Math.PI + 1.2); }
+                ctxBan.lineWidth = 3; ctxBan.strokeStyle = "#38bdf8"; ctxBan.stroke();
+                
+                ctxBan.fillStyle = "#0f172a";
+                [focX, cenX, vBan].forEach(pt => { ctxBan.beginPath(); ctxBan.arc(pt, cyBan, 4, 0, 6.28); ctxBan.fill(); });
+                ctxBan.font = "bold 14px Inter"; ctxBan.fillText("F", focX - 5, cyBan + 22); ctxBan.fillText("C", cenX - 5, cyBan + 22); ctxBan.fillText("V", vBan - 5, cyBan + 22);
+                
+                const oX = vBan - pBan; const R = Math.abs(2 * fBan);
+                const oH = Math.min(80, R * 0.98); // Proteção contra violação de domínio (h < R)
+                const oY = cyBan - oH;
+                ctxBan.beginPath(); ctxBan.moveTo(oX, cyBan); ctxBan.lineTo(oX, oY);
+                ctxBan.strokeStyle = "#eab308"; ctxBan.lineWidth = 4; ctxBan.stroke();
+                
+                // Intersecção Analítica Real
+                function getHit(px, py, tx, ty) {
+                    let dx = tx - px; let dy = ty - py;
+                    let R = Math.abs(2 * fBan);
+                    let X = px - cenX; let Y = py - cyBan;
+                    let A = dx*dx + dy*dy;
+                    let B = 2*(X*dx + Y*dy);
+                    let C = X*X + Y*Y - R*R;
+                    let delta = B*B - 4*A*C;
+                    if (delta < 0) return {x: tx, y: ty};
+                    let t1 = (-B - Math.sqrt(delta))/(2*A);
+                    let t2 = (-B + Math.sqrt(delta))/(2*A);
+                    let cands = [t1, t2].filter(t => t > 0);
+                    if(cands.length === 0) return {x: tx, y: ty};
+                    let best_t = cands[0];
+                    for (let t of cands) {
+                        let xt = px + t*dx;
+                        if (fBan > 0 && xt > cenX) best_t = t;
+                        if (fBan < 0 && xt < cenX) best_t = t;
+                    }
+                    return {x: px + best_t*dx, y: py + best_t*dy};
+                }
+
+                let hit1 = getHit(oX, oY, vBan, oY);
+                let m1 = (cyBan - hit1.y) / (focX - hit1.x);
+
+                let hit2 = {x: vBan, y: cyBan};
+                let m2 = -(cyBan - oY) / (vBan - oX);
+
+                let iX, iY;
+                if (Math.abs(m1 - m2) < 0.0001) {
+                    iX = 10000; iY = 10000;
+                } else {
+                    iX = (m1 * hit1.x - hit1.y - m2 * vBan + cyBan) / (m1 - m2);
+                    iY = m2 * (iX - vBan) + cyBan;
+                }
+
+                // Raio Paralelo
+                ctxBan.beginPath(); ctxBan.moveTo(oX, oY); ctxBan.lineTo(hit1.x, hit1.y);
+                ctxBan.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctxBan.lineWidth = 2.5; ctxBan.stroke();
+                
+                ctxBan.beginPath(); ctxBan.moveTo(hit1.x, hit1.y);
+                ctxBan.lineTo(0, hit1.y + m1 * (0 - hit1.x));
+                ctxBan.strokeStyle = "rgba(34, 197, 94, 0.6)"; ctxBan.stroke();
+                
+                if (iX > vBan) {
+                    ctxBan.beginPath(); ctxBan.moveTo(hit1.x, hit1.y);
+                    let destX = (fBan < 0) ? focX : iX;
+                    ctxBan.lineTo(destX, hit1.y + m1 * (destX - hit1.x));
+                    ctxBan.setLineDash([5,5]); ctxBan.stroke(); ctxBan.setLineDash([]);
+                }
+
+                // Raio no Vértice
+                ctxBan.beginPath(); ctxBan.moveTo(oX, oY); ctxBan.lineTo(hit2.x, hit2.y);
+                ctxBan.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctxBan.stroke();
+
+                ctxBan.beginPath(); ctxBan.moveTo(hit2.x, hit2.y);
+                ctxBan.lineTo(0, hit2.y + m2 * (0 - hit2.x));
+                ctxBan.strokeStyle = "rgba(34, 197, 94, 0.6)"; ctxBan.stroke();
+
+                if (iX > vBan) {
+                    ctxBan.beginPath(); ctxBan.moveTo(hit2.x, hit2.y);
+                    ctxBan.lineTo(iX, iY);
+                    ctxBan.setLineDash([5,5]); ctxBan.stroke(); ctxBan.setLineDash([]);
+                }
+
+                // Desenha a Imagem (Seta Roxa) no Cruzamento Exato!
+                if (iX > -2000 && iX < 3000 && Math.abs(m1 - m2) > 0.0001) {
+                    ctxBan.beginPath(); ctxBan.moveTo(iX, cyBan); ctxBan.lineTo(iX, iY);
+                    ctxBan.strokeStyle = iX < vBan ? "#a855f7" : "#c084fc";
+                    if (iX > vBan) ctxBan.setLineDash([5,5]);
+                    ctxBan.lineWidth = 4; ctxBan.stroke(); ctxBan.setLineDash([]);
+                }
+            }
+            drawBancada();
+        
+            function drawMiniRays() {
+                const cw = 400; const ch = 200; const cy = 100;
+                const cx = 250; const r = 100;
+                const mc = cx - r; const foc = cx - r / 2;
+                const ox = 70; const oy = cy - 40;
+
+                function setupCanvas(id) {
+                    let canvas = document.getElementById(id);
+                    if (!canvas) return null;
+                    let ctx = canvas.getContext('2d');
+                    let dpr = window.devicePixelRatio || 1;
+                    canvas.width = cw * dpr;
+                    canvas.height = ch * dpr;
+                    ctx.scale(dpr, dpr);
+                    canvas.style.width = cw + 'px';
+                    canvas.style.height = ch + 'px';
+                    return ctx;
+                }
+
+                function drawBase(ctx) {
+                    ctx.clearRect(0, 0, cw, ch);
+                    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cw, cy);
+                    ctx.strokeStyle = "#475569"; ctx.lineWidth = 1; ctx.stroke();
+                    
+                    ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox, oy);
+                    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 3; ctx.stroke();
+                    
+                    ctx.beginPath(); ctx.arc(mc, cy, r, -1.2, 1.2);
+                    ctx.lineWidth = 3; ctx.strokeStyle = "#38bdf8"; ctx.stroke();
+                    
+                    ctx.fillStyle = "#0f172a";
+                    [foc, mc, cx].forEach(pt => {
+                        ctx.beginPath(); ctx.arc(pt, cy, 4, 0, 6.28); ctx.fill();
+                    });
+                    ctx.font = "bold 14px Inter"; 
+                    ctx.fillText("F", foc - 5, cy + 22); 
+                    ctx.fillText("C", mc - 5, cy + 22); 
+                    ctx.fillText("V", cx - 5, cy + 22);
+                }
+
+                function drawArrowLine(ctx, x1, y1, x2, y2, color) {
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    // Seta direcional no meio do vetor
+                    let midX = (x1 + x2) / 2;
+                    let midY = (y1 + y2) / 2;
+                    let angle = Math.atan2(y2 - y1, x2 - x1);
+                    let headLen = 10;
+
+                    ctx.beginPath();
+                    ctx.moveTo(midX, midY);
+                    ctx.lineTo(midX - headLen * Math.cos(angle - Math.PI/6), midY - headLen * Math.sin(angle - Math.PI/6));
+                    ctx.moveTo(midX, midY);
+                    ctx.lineTo(midX - headLen * Math.cos(angle + Math.PI/6), midY - headLen * Math.sin(angle + Math.PI/6));
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+
+                function getHit(px, py, tx, ty) {
+                    let dx = tx - px; let dy = ty - py;
+                    let X = px - mc; let Y = py - cy;
+                    let A = dx*dx + dy*dy;
+                    let B = 2*(X*dx + Y*dy);
+                    let C = X*X + Y*Y - r*r;
+                    let delta = B*B - 4*A*C;
+                    if (delta < 0) return {x: tx, y: ty};
+                    let t1 = (-B - Math.sqrt(delta))/(2*A);
+                    let t2 = (-B + Math.sqrt(delta))/(2*A);
+                    let cands = [t1, t2].filter(t => t > 0);
+                    if(cands.length === 0) return {x: tx, y: ty};
+                    let best_t = cands[0];
+                    for (let t of cands) {
+                        let xt = px + t*dx;
+                        if (xt > mc) best_t = t;
+                    }
+                    return {x: px + best_t*dx, y: py + best_t*dy};
+                }
+
+                let ctx1 = setupCanvas('canvas-mini-paralelo');
+                if (ctx1) {
+                    drawBase(ctx1);
+                    let hit = getHit(ox, oy, cx, oy);
+                    drawArrowLine(ctx1, ox, oy, hit.x, hit.y, "#ef4444");
+                    let endX = 0; let endY = hit.y + (cy - hit.y) * (0 - hit.x) / (foc - hit.x);
+                    drawArrowLine(ctx1, hit.x, hit.y, endX, endY, "#22c55e");
+                }
+
+                let ctx2 = setupCanvas('canvas-mini-focal');
+                if (ctx2) {
+                    drawBase(ctx2);
+                    let hit = getHit(ox, oy, foc, cy);
+                    drawArrowLine(ctx2, ox, oy, hit.x, hit.y, "#ef4444");
+                    let endX = 0; let endY = hit.y;
+                    drawArrowLine(ctx2, hit.x, hit.y, endX, endY, "#22c55e");
+                }
+                
+                let ctx3 = setupCanvas('canvas-mini-vertice');
+                if (ctx3) {
+                    drawBase(ctx3);
+                    let hit = {x: cx, y: cy};
+                    drawArrowLine(ctx3, ox, oy, hit.x, hit.y, "#ef4444");
+                    let endX = 0; let endY = hit.y - (oy - hit.y) * (0 - hit.x) / (ox - hit.x);
+                    drawArrowLine(ctx3, hit.x, hit.y, endX, endY, "#22c55e");
+                }
+
+                let ctx4 = setupCanvas('canvas-mini-central');
+                if (ctx4) {
+                    drawBase(ctx4);
+                    let hit = getHit(ox, oy, mc, cy);
+                    drawArrowLine(ctx4, ox, oy, hit.x, hit.y, "#ef4444");
+                    // Vetor invertido estrito
+                    let vecX = hit.x - ox; let vecY = hit.y - oy;
+                    let endX = hit.x - vecX * 5; let endY = hit.y - vecY * 5;
+                    drawArrowLine(ctx4, hit.x, hit.y, endX, endY, "#22c55e");
+                }
+            }
+            drawMiniRays();
+            function drawMiniConceitos() {
+                const cw = 400; const ch = 200; const cy = 100;
+                
+                function setupCanvas(id) {
+                    let canvas = document.getElementById(id);
+                    if (!canvas) return null;
+                    let ctx = canvas.getContext('2d');
+                    let dpr = window.devicePixelRatio || 1;
+                    canvas.width = cw * dpr;
+                    canvas.height = ch * dpr;
+                    ctx.scale(dpr, dpr);
+                    canvas.style.width = cw + 'px';
+                    canvas.style.height = ch + 'px';
+                    return ctx;
+                }
+
+                function drawBaseAxis(ctx) {
+                    ctx.clearRect(0, 0, cw, ch);
+                    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(cw, cy);
+                    ctx.strokeStyle = "#475569"; ctx.lineWidth = 1; ctx.stroke();
+                }
+
+                function drawArrowObj(ctx, x, yBase, h, color, text) {
+                    let yTop = yBase - h;
+                    ctx.beginPath(); ctx.moveTo(x, yBase); ctx.lineTo(x, yTop);
+                    ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+                    // Arrow head
+                    ctx.beginPath(); ctx.moveTo(x, yTop);
+                    let dir = h > 0 ? 1 : -1;
+                    ctx.lineTo(x - 6, yTop + 6 * dir);
+                    ctx.lineTo(x + 6, yTop + 6 * dir);
+                    ctx.closePath();
+                    ctx.fillStyle = color; ctx.fill();
+                    
+                    ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Inter";
+                    let textY = h > 0 ? yTop - 10 : yTop + 20;
+                    ctx.fillText(text, x - ctx.measureText(text).width/2, textY);
+                }
+                
+                function drawMirror(ctx, cx, r, isConcave) {
+                    ctx.beginPath();
+                    if (isConcave) ctx.arc(cx, cy, r, -1.0, 1.0);
+                    else ctx.arc(cx, cy, r, Math.PI - 1.0, Math.PI + 1.0);
+                    ctx.lineWidth = 3; ctx.strokeStyle = "#38bdf8"; ctx.stroke();
+                }
+
+                // 1. REAL: Espelho côncavo
+                let ctx1 = setupCanvas('canvas-mini-real');
+                if (ctx1) {
+                    drawBaseAxis(ctx1);
+                    drawMirror(ctx1, 80, 100, true);
+                    drawArrowObj(ctx1, 80, cy, 50, "#eab308", "Objeto");
+                    
+                    // X de colisão analítica: 80 + sqrt(100^2 - 50^2) = 166.6
+                    let hitX = 80 + Math.sqrt(10000 - 2500);
+                    
+                    ctx1.beginPath(); ctx1.moveTo(80, cy-50); ctx1.lineTo(hitX, 50);
+                    ctx1.moveTo(80, cy-50); ctx1.lineTo(180, cy); // raio no vértice bate em 180
+                    ctx1.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx1.lineWidth=2; ctx1.stroke();
+                    
+                    // Intersecção analítica das refletidas: X = 101.1, Y = 139.45
+                    ctx1.beginPath(); 
+                    ctx1.moveTo(hitX, 50); ctx1.lineTo(101.1, 139.45);
+                    ctx1.lineTo(80, 168.3); // estende um pouco mais
+                    ctx1.moveTo(180, cy); ctx1.lineTo(101.1, 139.45);
+                    ctx1.lineTo(80, 150); // estende um pouco mais
+                    ctx1.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx1.stroke();
+                    
+                    drawArrowObj(ctx1, 101.1, cy, -39.45, "#a855f7", "Real");
+                }
+
+                // 2. VIRTUAL: Espelho convexo
+                let ctx2 = setupCanvas('canvas-mini-virtual');
+                if (ctx2) {
+                    drawBaseAxis(ctx2);
+                    drawMirror(ctx2, 220, 100, false);
+                    drawArrowObj(ctx2, 80, cy, 50, "#eab308", "Objeto");
+                    
+                    // X de colisão analítica: 220 - sqrt(100^2 - 50^2) = 133.4
+                    let hitX = 220 - Math.sqrt(10000 - 2500);
+                    
+                    ctx2.beginPath(); ctx2.moveTo(80, cy-50); ctx2.lineTo(hitX, 50);
+                    ctx2.moveTo(80, cy-50); ctx2.lineTo(120, cy); // raio no vértice bate em 120
+                    ctx2.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx2.lineWidth=2; ctx2.stroke();
+                    
+                    // Raio verde refletido real (fugindo do espelho)
+                    ctx2.beginPath(); 
+                    ctx2.moveTo(hitX, 50); ctx2.lineTo(hitX - 40, 50 - 40 * 1.366);
+                    ctx2.moveTo(120, cy); ctx2.lineTo(120 - 40, cy + 40 * 1.25);
+                    ctx2.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx2.stroke();
+                    
+                    // Prolongamentos virtuais até a imagem (X=146.1, Y=67.4)
+                    ctx2.beginPath(); 
+                    ctx2.moveTo(hitX, 50); ctx2.lineTo(170, 100); // passa por iX e vai até F(170)
+                    ctx2.moveTo(120, cy); ctx2.lineTo(146.1, 67.4); 
+                    ctx2.setLineDash([5,5]); ctx2.strokeStyle = "#94a3b8"; ctx2.stroke(); ctx2.setLineDash([]);
+                    
+                    drawArrowObj(ctx2, 146.1, cy, 32.6, "#c084fc", "Virtual");
+                }
+
+                // 3. ORIENTAÇÃO
+                let canvas3 = document.getElementById('canvas-mini-orientacao');
+                if (canvas3) {
+                    let ctx3 = canvas3.getContext('2d');
+                    let dpr = window.devicePixelRatio || 1;
+                    canvas3.width = 800 * dpr;
+                    canvas3.height = ch * dpr;
+                    ctx3.scale(dpr, dpr);
+                    canvas3.style.width = '800px';
+                    canvas3.style.height = ch + 'px';
+
+                    ctx3.clearRect(0, 0, 800, ch);
+                    ctx3.beginPath(); ctx3.moveTo(0, cy); ctx3.lineTo(800, cy);
+                    ctx3.strokeStyle = "#475569"; ctx3.lineWidth = 1; ctx3.stroke();
+
+                    // METADE ESQUERDA: Côncavo (Invertida)
+                    drawMirror(ctx3, 80, 100, true);
+                    drawArrowObj(ctx3, 80, cy, 50, "#eab308", "Objeto");
+                    
+                    let hitX1 = 80 + Math.sqrt(10000 - 2500);
+                    ctx3.beginPath(); ctx3.moveTo(80, cy-50); ctx3.lineTo(hitX1, 50);
+                    ctx3.moveTo(80, cy-50); ctx3.lineTo(180, cy);
+                    ctx3.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx3.lineWidth=2; ctx3.stroke();
+                    
+                    ctx3.beginPath(); 
+                    ctx3.moveTo(hitX1, 50); ctx3.lineTo(101.1, 139.45); ctx3.lineTo(80, 168.3);
+                    ctx3.moveTo(180, cy); ctx3.lineTo(101.1, 139.45); ctx3.lineTo(80, 150);
+                    ctx3.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx3.stroke();
+                    
+                    drawArrowObj(ctx3, 101.1, cy, -39.45, "#a855f7", "Invertida");
+
+                    // Linha divisória
+                    ctx3.beginPath(); ctx3.moveTo(400, 20); ctx3.lineTo(400, 180);
+                    ctx3.strokeStyle = "#cbd5e1"; ctx3.setLineDash([4,4]); ctx3.stroke(); ctx3.setLineDash([]);
+
+                    // METADE DIREITA: Convexo (Direita)
+                    ctx3.save();
+                    ctx3.translate(400, 0);
+
+                    drawMirror(ctx3, 220, 100, false);
+                    drawArrowObj(ctx3, 80, cy, 50, "#eab308", "Objeto");
+                    
+                    let hitX2 = 220 - Math.sqrt(10000 - 2500);
+                    ctx3.beginPath(); ctx3.moveTo(80, cy-50); ctx3.lineTo(hitX2, 50);
+                    ctx3.moveTo(80, cy-50); ctx3.lineTo(120, cy);
+                    ctx3.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx3.lineWidth=2; ctx3.stroke();
+                    
+                    ctx3.beginPath(); 
+                    ctx3.moveTo(hitX2, 50); ctx3.lineTo(hitX2 - 40, 50 - 40 * 1.366);
+                    ctx3.moveTo(120, cy); ctx3.lineTo(120 - 40, cy + 40 * 1.25);
+                    ctx3.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx3.stroke();
+                    
+                    ctx3.beginPath(); 
+                    ctx3.moveTo(hitX2, 50); ctx3.lineTo(170, 100); 
+                    ctx3.moveTo(120, cy); ctx3.lineTo(146.1, 67.4); 
+                    ctx3.setLineDash([5,5]); ctx3.strokeStyle = "#94a3b8"; ctx3.stroke(); ctx3.setLineDash([]);
+                    
+                    drawArrowObj(ctx3, 146.1, cy, 32.6, "#c084fc", "Direita");
+
+                    ctx3.restore();
+                }
+
+                // 4. PROPORÇÃO
+                let canvas4 = document.getElementById('canvas-mini-proporcao');
+                if (canvas4) {
+                    let ctx4 = canvas4.getContext('2d');
+                    let dpr = window.devicePixelRatio || 1;
+                    canvas4.width = 1200 * dpr;
+                    canvas4.height = ch * dpr;
+                    ctx4.scale(dpr, dpr);
+                    canvas4.style.width = '1200px';
+                    canvas4.style.height = ch + 'px';
+
+                    ctx4.clearRect(0, 0, 1200, ch);
+                    ctx4.beginPath(); ctx4.moveTo(0, cy); ctx4.lineTo(1200, cy);
+                    ctx4.strokeStyle = "#475569"; ctx4.lineWidth = 1; ctx4.stroke();
+
+                    // METADE 1 (0-400): MAIOR (Côncavo, obj entre C e F)
+                    drawMirror(ctx4, 80, 100, true);
+                    drawArrowObj(ctx4, 105, cy, 30, "#eab308", "Objeto");
+                    
+                    let hitX1 = 80 + Math.sqrt(10000 - 900); // 80 + sqrt(100^2 - 30^2)
+                    ctx4.beginPath(); ctx4.moveTo(105, cy-30); ctx4.lineTo(hitX1, 70);
+                    ctx4.moveTo(105, cy-30); ctx4.lineTo(180, cy);
+                    ctx4.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx4.lineWidth=2; ctx4.stroke();
+                    
+                    ctx4.beginPath(); 
+                    ctx4.moveTo(hitX1, 70); ctx4.lineTo(30, 160); // reflete pelo F(130) até X=30
+                    ctx4.moveTo(180, cy); ctx4.lineTo(30, 160); // reflete pelo V simétrico
+                    ctx4.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx4.stroke();
+                    
+                    drawArrowObj(ctx4, 30, cy, -60, "#a855f7", "Maior");
+
+                    // Linha divisória
+                    ctx4.beginPath(); ctx4.moveTo(400, 20); ctx4.lineTo(400, 180);
+                    ctx4.strokeStyle = "#cbd5e1"; ctx4.setLineDash([4,4]); ctx4.stroke(); ctx4.setLineDash([]);
+
+                    // METADE 2 (400-800): IGUAL (Côncavo, obj em C)
+                    ctx4.save();
+                    ctx4.translate(400, 0);
+                    
+                    drawMirror(ctx4, 80, 100, true);
+                    drawArrowObj(ctx4, 80, cy, 40, "#eab308", "Objeto");
+                    
+                    let hitX2 = 80 + Math.sqrt(10000 - 1600); // 80 + sqrt(100^2 - 40^2)
+                    ctx4.beginPath(); ctx4.moveTo(80, cy-40); ctx4.lineTo(hitX2, 60);
+                    ctx4.moveTo(80, cy-40); ctx4.lineTo(180, cy);
+                    ctx4.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx4.lineWidth=2; ctx4.stroke();
+                    
+                    ctx4.beginPath(); 
+                    ctx4.moveTo(hitX2, 60); ctx4.lineTo(80, 140);
+                    ctx4.moveTo(180, cy); ctx4.lineTo(80, 140);
+                    ctx4.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx4.stroke();
+                    
+                    drawArrowObj(ctx4, 80, cy, -40, "#a855f7", "Igual");
+
+                    // Linha divisória interna
+                    ctx4.beginPath(); ctx4.moveTo(400, 20); ctx4.lineTo(400, 180);
+                    ctx4.strokeStyle = "#cbd5e1"; ctx4.setLineDash([4,4]); ctx4.stroke(); ctx4.setLineDash([]);
+                    ctx4.restore();
+
+                    // METADE 3 (800-1200): MENOR (Convexo)
+                    ctx4.save();
+                    ctx4.translate(800, 0);
+
+                    drawMirror(ctx4, 220, 100, false);
+                    drawArrowObj(ctx4, 80, cy, 50, "#eab308", "Objeto");
+                    
+                    let hitX3 = 220 - Math.sqrt(10000 - 2500);
+                    ctx4.beginPath(); ctx4.moveTo(80, cy-50); ctx4.lineTo(hitX3, 50);
+                    ctx4.moveTo(80, cy-50); ctx4.lineTo(120, cy);
+                    ctx4.strokeStyle = "rgba(239, 68, 68, 0.6)"; ctx4.lineWidth=2; ctx4.stroke();
+                    
+                    ctx4.beginPath(); 
+                    ctx4.moveTo(hitX3, 50); ctx4.lineTo(hitX3 - 40, 50 - 40 * 1.366);
+                    ctx4.moveTo(120, cy); ctx4.lineTo(120 - 40, cy + 40 * 1.25);
+                    ctx4.strokeStyle = "rgba(34, 197, 94, 0.8)"; ctx4.stroke();
+                    
+                    ctx4.beginPath(); 
+                    ctx4.moveTo(hitX3, 50); ctx4.lineTo(170, 100); 
+                    ctx4.moveTo(120, cy); ctx4.lineTo(146.1, 67.4); 
+                    ctx4.setLineDash([5,5]); ctx4.strokeStyle = "#94a3b8"; ctx4.stroke(); ctx4.setLineDash([]);
+                    
+                    drawArrowObj(ctx4, 146.1, cy, 32.6, "#c084fc", "Menor");
+
+                    ctx4.restore();
+                }
+                // CASO 1: DEPOIS de C
+                let c1 = setupCanvas('canvas-mini-caso1');
+                if (c1) {
+                    drawBaseAxis(c1); drawMirror(c1, 80, 100, true);
+                    drawArrowObj(c1, 30, cy, 40, "#eab308", "Obj");
+                    
+                    let hX = 80 + Math.sqrt(10000 - 1600); 
+                    c1.beginPath(); c1.moveTo(30, 60); c1.lineTo(hX, 60);
+                    c1.moveTo(30, 60); c1.lineTo(180, cy);
+                    c1.strokeStyle = "rgba(239, 68, 68, 0.6)"; c1.lineWidth=2; c1.stroke();
+                    
+                    // Reflexão forçada exatamente na ponta da seta em (105, 120)
+                    c1.beginPath(); 
+                    c1.moveTo(hX, 60); c1.lineTo(0, 60 + (120 - 60)/(hX - 105) * hX); 
+                    c1.moveTo(180, cy); c1.lineTo(0, cy + (120 - cy)/(180 - 105) * 180); 
+                    c1.strokeStyle = "rgba(34, 197, 94, 0.8)"; c1.stroke();
+                    
+                    drawArrowObj(c1, 105, cy, -20, "#a855f7", "Menor");
+                }
+
+                // CASO 2: SOBRE C
+                let c2 = setupCanvas('canvas-mini-caso2');
+                if (c2) {
+                    drawBaseAxis(c2); drawMirror(c2, 80, 100, true);
+                    drawArrowObj(c2, 80, cy, 40, "#eab308", "Obj");
+                    
+                    let hX = 80 + Math.sqrt(10000 - 1600); 
+                    c2.beginPath(); c2.moveTo(80, 60); c2.lineTo(hX, 60);
+                    c2.moveTo(80, 60); c2.lineTo(180, cy);
+                    c2.strokeStyle = "rgba(239, 68, 68, 0.6)"; c2.lineWidth=2; c2.stroke();
+                    
+                    // Reflexão forçada exatamente na ponta da seta em (80, 140)
+                    c2.beginPath(); 
+                    c2.moveTo(hX, 60); c2.lineTo(30, 60 + (140 - 60)/(hX - 80) * (hX - 30));
+                    c2.moveTo(180, cy); c2.lineTo(30, cy + (140 - cy)/(180 - 80) * (180 - 30));
+                    c2.strokeStyle = "rgba(34, 197, 94, 0.8)"; c2.stroke();
+                    
+                    drawArrowObj(c2, 80, cy, -40, "#a855f7", "Igual");
+                }
+
+                // CASO 3: ENTRE C e F
+                let c3 = setupCanvas('canvas-mini-caso3');
+                if (c3) {
+                    drawBaseAxis(c3); drawMirror(c3, 80, 100, true);
+                    drawArrowObj(c3, 105, cy, 40, "#eab308", "Obj");
+                    
+                    let hX = 80 + Math.sqrt(10000 - 1600); 
+                    c3.beginPath(); c3.moveTo(105, 60); c3.lineTo(hX, 60);
+                    c3.moveTo(105, 60); c3.lineTo(180, cy);
+                    c3.strokeStyle = "rgba(239, 68, 68, 0.6)"; c3.lineWidth=2; c3.stroke();
+                    
+                    // Reflexão forçada exatamente na ponta da seta em (30, 180)
+                    c3.beginPath(); 
+                    c3.moveTo(hX, 60); c3.lineTo(10, 60 + (180 - 60)/(hX - 30) * (hX - 10));
+                    c3.moveTo(180, cy); c3.lineTo(10, cy + (180 - cy)/(180 - 30) * (180 - 10));
+                    c3.strokeStyle = "rgba(34, 197, 94, 0.8)"; c3.stroke();
+                    
+                    drawArrowObj(c3, 30, cy, -80, "#a855f7", "Maior");
+                }
+
+                // CASO 4: SOBRE F (Imprópria)
+                let c4 = setupCanvas('canvas-mini-caso4');
+                if (c4) {
+                    drawBaseAxis(c4); drawMirror(c4, 80, 100, true);
+                    drawArrowObj(c4, 130, cy, 40, "#eab308", "Obj");
+                    
+                    let hX = 80 + Math.sqrt(10000 - 1600); 
+                    c4.beginPath(); c4.moveTo(130, 60); c4.lineTo(hX, 60);
+                    c4.moveTo(130, 60); c4.lineTo(180, cy);
+                    c4.strokeStyle = "rgba(239, 68, 68, 0.6)"; c4.lineWidth=2; c4.stroke();
+                    
+                    // Reflexões estritamente paralelas para visualização pedagógica (-0.96)
+                    c4.beginPath(); 
+                    c4.moveTo(hX, 60); c4.lineTo(hX - 150, 60 + 150 * 0.96);
+                    c4.moveTo(180, cy); c4.lineTo(180 - 150, cy + 150 * 0.96);
+                    c4.strokeStyle = "rgba(34, 197, 94, 0.8)"; c4.stroke();
+                    
+                    c4.fillStyle = "#1e293b"; c4.font = "bold 15px Inter";
+                    c4.fillText("Imagem Imprópria ∞", 30, 160);
+                    c4.fillText("Raios Paralelos", 30, 180);
+                }
+
+                // CASO 5: ENTRE F e V
+                let c5 = setupCanvas('canvas-mini-caso5');
+                if (c5) {
+                    drawBaseAxis(c5); drawMirror(c5, 80, 100, true);
+                    drawArrowObj(c5, 150, cy, 20, "#eab308", "Obj");
+                    
+                    let hX = 80 + Math.sqrt(10000 - 400); // oH = 20
+                    c5.beginPath(); c5.moveTo(150, 80); c5.lineTo(hX, 80);
+                    c5.moveTo(150, 80); c5.lineTo(180, cy);
+                    c5.strokeStyle = "rgba(239, 68, 68, 0.6)"; c5.lineWidth=2; c5.stroke();
+                    
+                    // Reflexões reais abrindo
+                    c5.beginPath(); 
+                    c5.moveTo(hX, 80); c5.lineTo(hX - 60, 80 + 60 * 0.416); // passa por F
+                    c5.moveTo(180, cy); c5.lineTo(180 - 60, cy + 60 * 0.666);
+                    c5.strokeStyle = "rgba(34, 197, 94, 0.8)"; c5.stroke();
+                    
+                    // Prolongamentos virtuais até a Imagem Maior
+                    c5.beginPath(); 
+                    c5.moveTo(hX, 80); c5.lineTo(255, 80 - 0.416 * (255 - hX)); 
+                    c5.moveTo(180, cy); c5.lineTo(255, 100 - 0.666 * 75); 
+                    c5.setLineDash([5,5]); c5.strokeStyle = "#94a3b8"; c5.stroke(); c5.setLineDash([]);
+                    
+                    drawArrowObj(c5, 255, cy, 50, "#c084fc", "Maior");
+                }
+
+            }
+            drawMiniConceitos();
+        });
+    </script>
+</body>
+</html>

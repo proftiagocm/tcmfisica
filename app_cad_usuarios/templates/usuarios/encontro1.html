@@ -1,0 +1,1273 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Encontro 1 - ÓPTICA GEOMÉTRICA</title>
+    <link rel="stylesheet" href="{% static 'css/normalize.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos de Validação de Resposta */
+        .resposta-correta {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+        }
+
+        .resposta-incorreta {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+
+        .alternativas li.desabilitado {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        :root {
+            --primary-color: #FED001;
+            --dark-blue: rgb(49, 97, 169);
+            --bg-light: #fafafa;
+        }
+
+        html {
+            font: 400 62.5% 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: #333;
+            margin: 0;
+        }
+
+        p,
+        li {
+            font-size: 1.8rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+                .header {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 3.6rem;
+            margin: 0;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .header p {
+            font-size: 2rem;
+            color: #e0e7ff;
+            margin-top: 1rem;
+        }
+
+
+        .card-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 4rem;
+            margin-top: 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--dark-blue);
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-top: 4rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 2.2rem;
+            margin-top: 2.5rem;
+            color: #1a1a1a;
+        }
+
+        label {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            font-size: 1.6rem;
+            padding: 1.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #1a1a1a;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 1.5rem 3rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #e5bb00;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .info-box {
+            background-color: #eef4fc;
+            border-left: 4px solid var(--dark-blue);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            font-size: 1.6rem;
+        }
+
+        .bloqueado {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 1.5rem;
+            border-radius: 4px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 2rem;
+        }
+
+        .figure-caption {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 4rem;
+        }
+
+        .figure-container {
+            margin: 4rem 0;
+            text-align: center;
+            background-color: white;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .exercise-box {
+            background-color: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 2.5rem;
+            margin: 4rem 0;
+            border-radius: 4px;
+        }
+
+        .exercise-box h3 {
+            margin-top: 0;
+            color: #0369a1;
+            font-size: 2.4rem;
+        }
+
+        .alternativas {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 2rem;
+        }
+
+        .alternativas li {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #bae6fd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .alternativas li:hover {
+            background-color: #f0f9ff;
+            border-color: #7dd3fc;
+            transform: translateX(5px);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #f8fafc;
+            border: 1px dashed #94a3b8;
+            padding: 2rem;
+            margin-top: 2.5rem;
+            border-radius: 4px;
+        }
+
+        .solution-box.visible {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Estilos da Animação da Onda Eletromagnética e Fenômenos Ondulatórios */
+        .animacao-box {
+            text-align: center;
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin: 4rem 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .animacao-title {
+            font-weight: bold;
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        canvas {
+            border: 1px solid #dcdcdc;
+            background-color: #fafafa;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .animation-source {
+            font-size: 1.4rem;
+            color: #666;
+            margin-top: 1.5rem;
+            font-style: italic;
+        }
+
+        .legend {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            font-size: 1.6rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Estilos do Painel de Controle */
+        .controls-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 1.6rem;
+        }
+
+        input[type=range] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .freq-display {
+            font-weight: bold;
+            color: var(--dark-blue);
+            min-width: 60px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Encontro 1: Fundamentos da Óptica</h1>
+    </header>
+
+    <main class="container">
+
+        <section id="tela-problematizacao" class="card-panel">
+            <h1>Problematização Inicial</h1>
+            <p><strong>Como a luz se comporta para formar a sombra de um objeto? E como é possível que a imagem formada
+                    dentro de uma câmara escura apareça de cabeça para baixo?</strong></p>
+
+            {% if resposta.prob_respondida %}
+            <div class="bloqueado">🔒 Questão enviada. Solicite ao professor para alterar o status caso deseje corrigir.
+            </div>
+            <button type="button" class="btn" onclick="avancarParaConteudoSemSalvar()">Avançar para o Conteúdo</button>
+            {% else %}
+            <form onsubmit="avancarParaConteudo(event)">
+                <label for="resposta-prob">Apresente as suas hipóteses preliminares:</label>
+                <textarea id="resposta-prob" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Iniciar Estudo</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <section id="tela-conteudo" class="card-panel hidden">
+            <div class="info-box">
+                <strong>Público-Alvo:</strong> 2º ano do Ensino Médio | <strong>Carga Horária:</strong> 2 aulas (100
+                minutos)<br>
+                <strong>Objetivos de Aprendizagem:</strong> Compreender a natureza dual da luz, identificar e aplicar os
+                princípios fundamentais da óptica geométrica, analisar a formação de sombras e eclipses, e aplicar o
+                conceito de propagação retilínea na construção de uma câmara escura de orifício.<br>
+                <strong>Metodologia:</strong> Aula expositiva-dialogada associada à Aprendizagem Baseada em Projetos.
+            </div>
+
+            <h2>Momento 1: Introdução Teórica e Natureza da Luz (20 min)</h2>
+            <p>A etapa inicial estabelece os conceitos basilares da disciplina. A abordagem teórica contempla:</p>
+            <ul>
+                <li><strong>Fontes de Luz:</strong> Classificam-se as fontes luminosas em primárias (corpos luminosos
+                    que emitem luz própria, como o Sol ou uma lâmpada acesa) e secundárias (corpos iluminados que apenas
+                    refletem a luz recebida, como a Lua).</li>
+                <li>
+                    <strong>Onda Eletromagnética:</strong> A luz consiste em uma onda eletromagnética, o que significa
+                    que ela é formada por um campo elétrico e um campo magnético que vibram em conjunto. Esses dois
+                    campos movem-se de forma sincronizada pelo espaço, perpendicularmente entre si, de modo que a
+                    variação de um gera o outro continuamente.
+                </li>
+                <li>
+                    <strong>Velocidade da Luz:</strong> Quando se desloca no vácuo — um ambiente sem nenhuma matéria —,
+                    essa onda atinge uma velocidade constante e máxima de 299.792.458 metros por segundo. Para fins
+                    práticos em cálculos do ensino médio, esse valor é frequentemente arredondado para 300.000
+                    quilômetros por segundo (ou 3 &times; 10<sup>8</sup> m/s).
+                </li>
+                <li><strong>Ano-luz:</strong> Define-se esta grandeza não como uma medida de tempo, mas como a distância
+                    percorrida pela luz no vácuo ao longo de um ano terrestre.</li>
+            </ul>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Animação 1: Oscilação dos Campos em uma Onda Eletromagnética Plana</p>
+
+                <canvas id="em-canvas"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="frequencia-slider">Frequência da Oscilação:</label>
+                        <input type="range" id="frequencia-slider" min="0.1" max="5.0" step="0.1" value="0.9">
+                        <span id="freq-display" class="freq-display">0.9 Hz</span>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #ff3333;"></div>
+                        <span>Vetor Campo Elétrico (E)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #3333ff;"></div>
+                        <span>Vetor Campo Magnético (B)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #33aa33; height: 3px; width: 25px;"></div>
+                        <span>Direção de Propagação (c)</span>
+                    </div>
+                </div>
+
+                <p class="animation-source">Fonte: elaborado pelo autor</p>
+            </div>
+
+            <ul>
+                <li>
+                    <strong>Isaac Newton (Século XVII) — Teoria Corpuscular:</strong> Postula que a luz é constituída
+                    por um feixe de minúsculas partículas, denominadas corpúsculos, emitidas pelas fontes luminosas.
+                    Este modelo justifica a propagação retilínea e a reflexão da luz, embora apresente limitações na
+                    explicação teórica da refração e da difração.
+                </li>
+                <li>
+                    <strong>Christiaan Huygens (Século XVII) — Teoria Ondulatória:</strong> Propõe que a luz apresenta
+                    natureza ondulatória, propagando-se como ondas mecânicas através de um meio invisível e onipresente
+                    denominado éter. O modelo explica satisfatoriamente fenômenos ópticos mais complexos, como a
+                    refração.
+                </li>
+                <li>
+                    <strong>Thomas Young (Século XIX) — Experimento da Dupla Fenda:</strong> Demonstra empiricamente o
+                    fenômeno da interferência luminosa. A projeção de luz através de duas fendas estreitas resulta na
+                    formação de um padrão de franjas claras e escuras em um anteparo, o que valida e consolida o
+                    comportamento ondulatório da luz na física clássica.
+                </li>
+                <li>
+                    <strong>Max Planck (Século XX) — Quantização da Energia:</strong> Estabelece que a energia da
+                    radiação eletromagnética não é emitida ou absorvida de forma contínua. Formula a hipótese de que a
+                    energia transita em pacotes discretos e indivisíveis, os quais recebem o nome de <em>quanta</em>.
+                </li>
+                <li>
+                    <strong>Albert Einstein (Século XX) — Efeito Fotoelétrico e Dualidade Onda-Partícula:</strong>
+                    Aplica o princípio da quantização de Planck para fundamentar o efeito fotoelétrico. Demonstra que a
+                    luz interage com a matéria na forma de partículas elementares de energia, posteriormente denominadas
+                    fótons. Consolida-se o princípio da dualidade onda-partícula, o qual determina que a luz exibe
+                    propriedades tanto ondulatórias quanto corpusculares, a depender da natureza do fenômeno observado.
+                </li>
+            </ul>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Animação 2: Difração da Luz em Fenda Única</p>
+                <canvas id="diffraction-canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: rgba(30, 144, 255, 0.8);"></div>
+                        <span>Frentes de Onda Luminousas (Cristas)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #333;"></div>
+                        <span>Obstáculo com Fenda</span>
+                    </div>
+                </div>
+                <p class="animation-source">Fonte: elaborado pelo autor</p>
+            </div>
+
+            <div class="animacao-box">
+                <p class="animacao-title">Animação 3: Interferência da Luz em Fenda Dupla (Experimento de Young)</p>
+                <canvas id="interference-canvas"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: rgba(220, 20, 60, 0.7);"></div>
+                        <span>Superposição Construtiva (Cruzamento das Cristas)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: #333;"></div>
+                        <span>Obstáculo com Duas Fendas</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="color-box"
+                            style="background: linear-gradient(to right, #ff0000, #000000, #ff0000);"></div>
+                        <span>Padrão no Anteparo</span>
+                    </div>
+                </div>
+                <p class="animation-source">Fonte: elaborado pelo autor</p>
+            </div>
+
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 1.1: O Ano-Luz</h3>
+                <p>O ano-luz consiste em uma unidade de medida de comprimento utilizada na astronomia para expressar
+                    distâncias em escala cósmica. Define-se um ano-luz como a distância exata que a luz percorre no
+                    vácuo durante o período de um ano terrestre.</p>
+                <p>Adota-se a velocidade da luz no vácuo como 3 &times; 10<sup>5</sup> km/s e considera-se o ano
+                    terrestre constituído por 365 dias.</p>
+                <p><strong>Com base nesses parâmetros, qual é o valor aproximado de 1 ano-luz expresso em
+                        quilômetros?</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-2', false, 2)">a) 3,15 &times; 10<sup>7</sup>
+                        km</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-2', false, 2)">b) 3,00 &times; 10<sup>8</sup>
+                        km</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-2', true, 2)">c) 9,46 &times; 10<sup>12</sup>
+                        km</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-2', false, 2)">d) 9,46 &times; 10<sup>15</sup>
+                        km</li>
+                </ul>
+                <div class="solution-box" id="caixa-resolucao-2">
+                    <h4 style="margin-top:0; color:#0369a1; font-size:2rem;">Resolução Matemática</h4>
+                    <p>Para determinar a distância percorrida, utiliza-se a equação fundamental da cinemática para
+                        velocidade constante.</p>
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem;">
+                        <li><strong>v</strong> (velocidade da luz) = 300.000 km/s = 3 &times; 10<sup>5</sup> km/s</li>
+                        <li><strong>&Delta;t</strong> (intervalo de tempo) = 1 ano terrestre</li>
+                        <li><strong>&Delta;S</strong> (distância) = 1 ano-luz = ?</li>
+                    </ul>
+                    <p>Converte-se inicialmente o período de um ano para a unidade de segundos:</p>
+                    <div
+                        style="background:#fff; padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:1.8rem; font-weight:bold; margin-bottom: 2rem;">
+                        &Delta;t = 365 dias &times; 24 h &times; 60 min &times; 60 s<br><br>
+                        &Delta;t = 31.536.000 s &approx; 3,1536 &times; 10<sup>7</sup> s
+                    </div>
+                    <p>Aplica-se o valor numérico na fórmula da distância (&Delta;S = v &times; &Delta;t):</p>
+                    <div
+                        style="background:#fff; padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:1.8rem; font-weight:bold; margin-bottom: 2rem;">
+                        &Delta;S = (3 &times; 10<sup>5</sup>) &times; (3,1536 &times; 10<sup>7</sup>)<br><br>
+                        &Delta;S = 9,4608 &times; 10<sup>12</sup> km
+                    </div>
+                    <p>Realiza-se o arredondamento para duas casas decimais, obtendo-se o valor prático de <strong>9,46
+                            &times; 10<sup>12</sup> km</strong>.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.8rem;">Alternativa Correta: C</p>
+                </div>
+            </div>
+
+            <h2>Momento 2: Os Três Princípios da Óptica Geométrica (25 min)</h2>
+            <p>Apresenta-se a fundamentação que rege a óptica geométrica, demonstrando exemplos cotidianos para cada
+                preceito:</p>
+            <ul>
+                <li><strong>Princípio da Propagação Retilínea:</strong> Em meios homogêneos e transparentes, a luz
+                    propaga-se exclusivamente em linha reta. Exemplifica-se este fenômeno através da sombra projetada
+                    por edifícios ou postes estruturais.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.1: A propagação luminosa ocorre em linha reta.</p>
+                    <img src="{% static 'img/img001.png' %}" alt="A propagação luminosa ocorre em linha reta"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.2: Diagrama esquemático da projeção de sombra</p>
+                    <img src="{% static 'img/img002.png' %}" alt="Diagrama esquemático da projeção de sombra"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <li><strong>Princípio da Independência dos Raios:</strong> Ao se cruzarem, dois raios luminosos
+                    atravessam um ao outro como se inexistissem mutuamente, sem que um interfira na trajetória do outro.
+                    Utiliza-se o exemplo prático de raios de holofotes distintas que se cruzam em um evento e
+                    continuam suas trajetórias inalteradas.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.3: Os raios de holofotes distintas se cruzam em um evento e
+                        continuam suas trajetórias inalteradas.
+                    </p>
+                    <img src="{% static 'img/img003.png' %}"
+                        alt="Demonstração da independência dos raios luminosos em um evento"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <li><strong>Princípio da Reversibilidade:</strong> O sentido de propagação dos raios de luz é sempre
+                    reversível. Ilustra-se este conceito com a situação geométrica de um espelho
+                    retrovisor: Esse conceito é evidenciado pelo uso do espelho retrovisor externo: se a condutora
+                    consegue observar uma pessoa do lado de fora através do espelho, essa pessoa também enxergará o
+                    rosto da condutora ao olhar para a mesma superfície refletora.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.4: O sentido de propagação dos raios de luz é sempre reversível
+                    </p>
+                    <img src="{% static 'img/img004.png' %}" alt="O sentido de propagação dos raios de luz é sempre reversível, se a pessoa A vê a pessoa B no espelho, 
+                    então a pessoa B também vê a pessoa A."
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.5: O sentido de propagação dos raios de luz é sempre reversível
+                    </p>
+                    <img src="{% static 'img/img005.png' %}"
+                        alt="O sentido de propagação dos raios de luz é sempre reversível"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+            </ul>
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 1.2: Princípios da Óptica Geométrica</h3>
+                <p>A óptica geométrica fundamenta-se em três princípios basilares que descrevem o comportamento
+                    macroscópico da luz no espaço. Associe corretamente cada princípio às situações físicas e aos
+                    fenômenos observáveis descritos a seguir.</p>
+
+                <p><strong>Princípios:</strong><br>
+                    (A) Princípio da Propagação Retilínea da Luz.<br>
+                    (B) Princípio da Independência dos Raios Luminosos.<br>
+                    (C) Princípio da Reversibilidade dos Raios Luminosos.</p>
+
+                <p><strong>Fenômenos e Aplicações:</strong></p>
+                <ul style="list-style-type: none; padding-left: 0;">
+                    <li style="margin-bottom: 12px;">( &nbsp; ) A projeção da sombra de um edifício no solo e a
+                        ocorrência de eclipses solares, fenômenos decorrentes da interposição de um corpo opaco entre a
+                        fonte luminosa e o anteparo.</li>
+                    <li style="margin-bottom: 12px;">( &nbsp; ) O cruzamento de múltiplos feixes de luz provenientes de
+                        holofotes em um evento noturno, de modo que cada feixe continua sua trajetória original sem
+                        sofrer desvios físicos ou alterações estruturais.</li>
+                    <li style="margin-bottom: 12px;">( &nbsp; ) O funcionamento prático de espelhos retrovisores em
+                        veículos, situação em que a trajetória geométrica descrita pela luz para que o motorista observe
+                        um passageiro permite que o passageiro também observe o motorista.</li>
+                    <li style="margin-bottom: 12px;">( &nbsp; ) A formação de uma imagem invertida no anteparo
+                        translúcido de uma câmara escura de orifício.</li>
+                    <li style="margin-bottom: 12px;">( &nbsp; ) A iluminação cruzada de dois faróis de automóveis em uma
+                        via escura, onde a propagação do feixe luminoso de um veículo não atua como barreira material
+                        nem distorce a luz emitida pelo outro veículo.</li>
+                </ul>
+
+                <p><strong>Assinale a alternativa que apresenta a sequência correta de associação, de cima para
+                        baixo:</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-3', false, 3)">a) A, C, B, A, C</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-3', false, 3)">b) B, C, A, B, A</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-3', true, 3)">c) A, B, C, A, B</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-3', false, 3)">d) C, B, A, C, B</li>
+                </ul>
+
+                <div class="solution-box" id="caixa-resolucao-3">
+                    <h4 style="margin-top:0; color:#0369a1; font-size:2rem;">Resolução e Análise Conceitual</h4>
+                    <p>A correspondência teórica estabelece-se da seguinte maneira:</p>
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem;">
+                        <li><strong>(A) Propagação Retilínea:</strong> A formação de sombras, os eclipses e o
+                            funcionamento da câmara escura ocorrem estritamente porque a luz propaga-se em linha reta em
+                            meios homogêneos, não contornando objetos macroscópicos.</li>
+                        <li><strong>(B) Independência:</strong> O cruzamento de feixes luminosos (holofotes e faróis)
+                            sem que um perturbe a trajetória geométrica do outro evidencia que os raios de luz atuam de
+                            forma independente.</li>
+                        <li><strong>(C) Reversibilidade:</strong> A funcionalidade de retrovisores e sistemas de
+                            observação mútua comprova que a inversão do sentido de propagação não altera a geometria da
+                            trajetória do raio de luz.</li>
+                    </ul>
+                    <p>Verifica-se, portanto, que a sequência correta de preenchimento é: A - B - C - A - B.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.8rem;">Alternativa Correta: C</p>
+                </div>
+            </div>
+
+            <h2>Momento 3: Fenômenos Ópticos Básicos (20 min)</h2>
+            <p>A análise avança para as regiões com ausência de luz, consequência direta da propagação retilínea.
+                Utiliza-se uma fonte pontual para projetar a sombra de um objeto opaco e analisar os fatores geométricos
+                envolvidos.</p>
+            <ul>
+                <li><strong>Sombra e Penumbra:</strong> Define-se sombra (ou umbra) como a região do espaço que não
+                    recebe nenhuma luz direta da fonte luminosa puntiforme. A penumbra é definida como a região
+                    parcialmente iluminada, gerada quando o obstáculo é iluminado por uma fonte extensa.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.6: A sombra não recebe luz direta e a penumbra é parcialmente
+                        iluminada.
+                    </p>
+                    <img src="{% static 'img/img006.png' %}"
+                        alt="O sentido de propagação dos raios de luz é sempre reversível"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+
+                <li><strong>Eclipses:</strong> O conceito é transposto para a escala astronômica. O eclipse solar ocorre
+                    quando a Lua interpõe-se entre a Terra e o Sol, projetando sua sombra e penumbra sobre a superfície
+                    terrestre. O eclipse lunar ocorre quando a Terra posiciona-se entre o Sol e a Lua, imergindo o
+                    satélite na sombra do planeta.</li>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.7: O eclipse solar.</p>
+                    <img src="{% static 'img/img007.png' %}" alt="O eclipse do sol"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.8: O eclipse da lua.</p>
+                    <img src="{% static 'img/img008.png' %}" alt="O eclipse da lua"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+                <div class="figure-container">
+                    <p class="figure-caption">Figura 1.9: Fases da lua.</p>
+                    <img src="{% static 'img/img009.png' %}" alt="Fases da lua"
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+                </div>
+
+            </ul>
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 1.3: Área da Sombra Projetada</h3>
+                <p>Uma lâmpada puntiforme encontra-se instalada no teto do quarto de um estudante, a exatos 2,50 m (250
+                    cm) de altura em relação ao piso. Diretamente abaixo da fonte luminosa, alinha-se uma pequena mesa
+                    de cabeceira com tampo quadrado, cujos lados medem 40 cm.</p>
+                <p>Considera-se que a superfície da mesa encontra-se perfeitamente paralela ao solo, a uma altura de 50
+                    cm do piso.</p>
+                <p><strong>Diante desta configuração geométrica, qual é a área da sombra projetada no piso do
+                        quarto?</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'caixa-resolucao', false, 1)">a) 1600 cm²</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao', false, 1)">b) 2000 cm²</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao', true, 1)">c) 2500 cm²</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao', false, 1)">d) 3000 cm²</li>
+                </ul>
+
+                <div class="solution-box" id="caixa-resolucao">
+                    <h4 style="margin-top:0; color:#0369a1; font-size:2rem;">Resolução Matemática</h4>
+                    <p>A propagação retilínea da luz forma triângulos semelhantes entre a fonte de luz, a mesa e o chão.
+                    </p>
+                    <img src="{% static 'img/mesa.png' %}"
+                        alt="A propagação retilínea da luz forma triângulos semelhantes entre a fonte de luz, a mesa e o chão."
+                        style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem;">
+                        <li><strong>H</strong> (Altura total até o chão) = 250 cm</li>
+                        <li><strong>h</strong> (Altura da mesa até o chão) = 50 cm</li>
+                        <li><strong>d</strong> (Distância da lâmpada até a mesa) = 250 cm - 50 cm = 200 cm</li>
+                        <li><strong>L</strong> (Lado da mesa) = 40 cm</li>
+                        <li><strong>S</strong> (Lado da sombra projetada) = ?</li>
+                    </ul>
+                    <p>Aplicando a razão de semelhança:</p>
+                    <div
+                        style="background:#fff; padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:1.8rem; font-weight:bold; margin-bottom: 2rem;">
+                        S / L = H / d<br><br>
+                        S / 40 = 250 / 200<br>
+                        S / 40 = 1,25<br>
+                        S = 40 × 1,25 = 50 cm
+                    </div>
+                    <p>Para encontrar a área da sombra quadrada:</p>
+                    <p>Área = S × S = 50 cm × 50 cm = <strong>2500 cm²</strong></p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.8rem;">Alternativa Correta: C</p>
+                </div>
+            </div>
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 1.4: Telecomunicação Interestelar</h3>
+                <p>Lançada em 1977, a sonda Voyager 1 é o objeto construído pelo ser humano que se encontra mais
+                    distante de nosso planeta, navegando atualmente pelo espaço interestelar. Recentemente, a equipe de
+                    engenharia da NASA precisou enviar comandos de rádio (que se propagam à velocidade da luz) para
+                    corrigir uma falha em seu computador de voo.</p>
+                <p>Considera-se que, no momento da referida transmissão, a sonda encontrava-se a uma distância
+                    aproximada de 2,43 &times; 10<sup>10</sup> km da Terra. Adota-se a velocidade da luz no vácuo como c
+                    = 3 &times; 10<sup>8</sup> m/s (ou 3 &times; 10<sup>5</sup> km/s).</p>
+                <p><strong>Para fornecer o comando à sonda e saber se a ordem foi executada com sucesso, qual é o tempo
+                        aproximado, em horas, que os pesquisadores na Terra precisaram esperar?</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-4', false, 4)">a) 22,5 horas</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-4', true, 4)">b) 45,0 horas</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-4', false, 4)">c) 67,5 horas</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-4', false, 4)">d) 81,0 horas</li>
+                </ul>
+
+                <div class="solution-box" id="caixa-resolucao-4">
+                    <h4 style="margin-top:0; color:#0369a1; font-size:2rem;">Resolução Matemática</h4>
+                    <p>A comunicação com a sonda envolve a transmissão do sinal de ida e a recepção do sinal de
+                        confirmação (volta). Logo, o tempo total decorrido é o dobro do tempo necessário para a luz
+                        percorrer a distância entre a Terra e a sonda.</p>
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem;">
+                        <li><strong>d</strong> (distância Terra-sonda) = 2,43 &times; 10<sup>10</sup> km</li>
+                        <li><strong>v</strong> (velocidade do sinal) = 3 &times; 10<sup>5</sup> km/s</li>
+                    </ul>
+                    <p>Calcula-se o tempo de viagem para apenas um trecho (ida):</p>
+                    <div
+                        style="background:#fff; padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:1.8rem; font-weight:bold; margin-bottom: 2rem;">
+                        &Delta;t<sub>ida</sub> = d / v<br><br>
+                        &Delta;t<sub>ida</sub> = (2,43 &times; 10<sup>10</sup>) / (3 &times; 10<sup>5</sup>)<br>
+                        &Delta;t<sub>ida</sub> = 0,81 &times; 10<sup>5</sup> s = 81.000 s
+                    </div>
+                    <p>Converte-se o tempo de segundos para horas (dividindo o valor obtido por 3.600):</p>
+                    <div
+                        style="background:#fff; padding:1.5rem; border:1px solid #e2e8f0; text-align:center; font-size:1.8rem; font-weight:bold; margin-bottom: 2rem;">
+                        &Delta;t<sub>ida</sub> = 81.000 / 3.600 = 22,5 horas
+                    </div>
+                    <p>Como os pesquisadores precisam saber se a ordem foi executada, o sinal deve ir até a sonda e
+                        retornar à Terra. Multiplica-se o tempo de ida por dois:</p>
+                    <p>Tempo total = 22,5 horas &times; 2 = <strong>45,0 horas</strong></p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.8rem;">Alternativa Correta: B</p>
+                </div>
+            </div>
+
+
+            <div class="exercise-box">
+                <h3>Exercício de Fixação 1.5: Natureza e Propagação da Luz</h3>
+                <p>Analise as proposições a seguir, referentes à natureza da luz e aos seus princípios físicos,
+                    classificando-as como verdadeiras (V) ou falsas (F).</p>
+
+                <ul style="list-style-type: none; padding-left: 0; font-size: 1.8rem; line-height: 1.6;">
+                    <li style="margin-bottom: 12px;"><strong>I.</strong> A luz exibe um comportamento dual, manifestando
+                        propriedades tanto de onda eletromagnética quanto de partícula (fóton), a depender da natureza
+                        do fenômeno físico analisado.</li>
+                    <li style="margin-bottom: 12px;"><strong>II.</strong> A velocidade de propagação da luz mantém-se
+                        constante no valor de aproximadamente 300.000 km/s, independentemente do meio material que ela
+                        atravessa.</li>
+                    <li style="margin-bottom: 12px;"><strong>III.</strong> A grandeza física denominada ano-luz consiste
+                        em uma unidade de medida de distância astronômica, e não em uma unidade de tempo.</li>
+                    <li style="margin-bottom: 12px;"><strong>IV.</strong> Uma onda eletromagnética luminosa é formada
+                        por um campo elétrico e um campo magnético que oscilam de forma paralela entre si.</li>
+                    <li style="margin-bottom: 12px;"><strong>V.</strong> O modelo corpuscular, historicamente defendido
+                        por Isaac Newton, demonstrava fundamentação teórica suficiente para explicar o fenômeno da
+                        difração luminosa.</li>
+                </ul>
+
+                <p><strong>Assinale a alternativa que apresenta apenas as afirmativas corretas:</strong></p>
+
+                <ul class="alternativas">
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-5', false, 5)">a) I, II e IV</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-5', true, 5)">b) I e III</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-5', false, 5)">c) II, IV e V</li>
+                    <li onclick="verificarResposta(this, 'caixa-resolucao-5', false, 5)">d) III e V</li>
+                </ul>
+
+                <div class="solution-box" id="caixa-resolucao-5">
+                    <h4 style="margin-top:0; color:#0369a1; font-size:2rem;">Resolução e Análise Conceitual</h4>
+                    <p>Realiza-se a avaliação individual de cada proposição:</p>
+                    <ul style="font-size: 1.6rem; margin-bottom: 2rem;">
+                        <li><strong>I. Verdadeira.</strong> A física moderna consolida a dualidade onda-partícula,
+                            princípio pelo qual a luz comporta-se como onda (em fenômenos como interferência e difração)
+                            e como partícula (no efeito fotoelétrico).</li>
+                        <li><strong>II. Falsa.</strong> A velocidade máxima da luz (aproximadamente 300.000 km/s) ocorre
+                            exclusivamente no vácuo. Ao penetrar em meios materiais transparentes (como água ou vidro),
+                            a sua velocidade de propagação sofre redução devido à refração.</li>
+                        <li><strong>III. Verdadeira.</strong> O ano-luz mede a distância exata que a luz percorre no
+                            vácuo durante o período de um ano terrestre (cerca de 9,46 &times; 10<sup>12</sup> km).</li>
+                        <li><strong>IV. Falsa.</strong> Os campos elétrico e magnético que constituem a onda
+                            eletromagnética oscilam perpendicularmente entre si, e também perpendicularmente à direção
+                            de propagação da onda.</li>
+                        <li><strong>V. Falsa.</strong> O modelo corpuscular newtoniano apresentava limitações teóricas e
+                            falhava ao tentar explicar fenômenos estritamente ondulatórios, como a difração e a
+                            interferência.</li>
+                    </ul>
+                    <p>Constata-se, portanto, que apenas as proposições I e III descrevem os fenômenos físicos de
+                        maneira correta.</p>
+                    <p style="color: #16a34a; font-weight: bold; font-size: 1.8rem;">Alternativa Correta: B</p>
+                </div>
+            </div>
+
+            <h2>Momento 4: Atividade Prática Avaliativa - Câmara Escura (35 min)</h2>
+            <p>Para consolidar o conhecimento teórico mediante a prática empírica, realiza-se a construção de uma câmara
+                escura de orifício utilizando materiais acessíveis. O projeto otimizado baseia-se no encaixe de duas
+                caixas independentes, o que permite simular o ajuste focal de uma lente fotográfica.</p>
+
+            <ul>
+                <li><strong>Materiais Necessários:</strong> Recomenda-se a utilização de papel cartão preto (ou duas
+                    caixas prontas que se encaixem), fita isolante, um pequeno quadrado de papel alumínio, papel
+                    vegetal, cola, tesoura, régua e um alfinete.</li>
+
+                <li><strong>Procedimento de Montagem:</strong>
+                    Constrói-se uma estrutura composta por duas caixas (uma maior e outra menor) dimensionadas para um
+                    encaixe deslizante perfeito. Veda-se rigorosamente todas as arestas com fita isolante para suprimir
+                    qualquer entrada acidental de luz (frestas). Na face frontal da caixa maior, perfura-se um orifício
+                    central, sobre o qual fixa-se o papel alumínio. Em seguida, realiza-se um microfuro no centro do
+                    alumínio utilizando o alfinete. Na caixa menor, recorta-se uma abertura ampla coberta por papel
+                    vegetal, constituindo o anteparo translúcido (tela de projeção). Em seguida, insere-se a caixa menor
+                    na maior.
+                </li>
+
+                <li><strong>Execução e Ajuste Focal:</strong>
+                    Direciona-se o microfuro do equipamento para um objeto intensamente iluminado (como a paisagem
+                    externa da janela, uma lâmpada acesa ou a chama de uma vela). Para focalizar e nitidificar a imagem
+                    projetada, desliza-se a caixa menor no interior da caixa maior, alterando dinamicamente a distância
+                    entre o orifício de entrada de luz e o anteparo translúcido.
+                </li>
+
+                <li><strong>Análise e Avaliação:</strong>
+
+                    Observa-se a formação de uma imagem nitidamente invertida no papel vegetal. A justificativa do
+                    fenômeno reside na intersecção geométrica dos feixes luminosos. Como a luz propaga-se exclusivamente
+                    em linha reta, os raios luminosos provenientes da base do objeto atravessam o microfuro e atingem a
+                    extremidade superior do anteparo. Simultaneamente, os raios oriundos do topo do objeto cruzam o
+                    orifício e projetam-se na base do papel vegetal. Esta etapa substitui um ensaio laboratorial
+                    complexo por uma aplicação tecnológica construtivista.
+                </li>
+            </ul>
+
+            <p><em>Material Audiovisual de Apoio para Construção: <a href="https://www.youtube.com/watch?v=QQI--i4915k"
+                        target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=QQI--i4915k</a></em>
+            </p>
+
+            <div class="figure-container">
+                <p class="figure-caption">Figura 1.10: Projeto experimental da câmara escura de orifício construída com
+                    materiais caseiros.</p>
+                <img src="{% static 'img/img010.png' %}" alt="Fases da lua"
+                    style="width: 100%; height: auto; display: block; margin: 3rem 0 1rem 0; border-radius: 8px;">
+                <p class="figure-caption">Fonte: Elaborado pelo autor com auxílio de IA.</p>
+            </div>
+
+
+
+
+            <hr style="margin: 5rem 0;">
+
+            <h2>Bibliografia Consultada e Recomendações</h2>
+            <ul class="content-list" style="color: #475569;">
+                <li>PIETROCOLA, M. et al. Física em Contextos. Vol 2. São Paulo: Ed do Brasil, 2016.</li>
+                <li>BONJORNO e autores. Física: Termologia. Óptica. Ondulatória 2º ano. FTD, 2016.</li>
+                <li>RAMALHO, F.; NICOLAU, F.; TOLEDO, R. Os Fundamentos da Física. Vol 2. São Paulo: Moderna, 2016.</li>
+                <li>SAMPAIO, J. L.; CALÇADA, C. S. Física Clássica. Vol 2. São Paulo: Atual, 2016.</li>
+                <li>HELOU, R.; NEWTON, V.; GUALTER, B. Tópicos de Física. Vol 2. São Paulo: Saraiva, 2016.</li>
+            </ul>
+
+
+            <hr style="margin: 5rem 0;">
+
+            <h2>Questionário de Consolidação</h2>
+            {% if resposta.final_respondida %}
+            <div class="bloqueado">🔒 Encontro finalizado. Solicite ao professor para alterar o status caso deseje
+                corrigir.</div>
+            <button type="button" class="btn" onclick="window.location.href='{% url 'home' %}'">Voltar à Página
+                Inicial</button>
+            {% else %}
+            <form onsubmit="finalizarEncontro(event)">
+                <label>Como a luz se comporta para formar a sombra de um objeto? E como é possível que a imagem formada
+                    dentro de uma câmara escura apareça de cabeça para baixo?</label>
+                <textarea id="resposta-final" required placeholder="Digite sua resposta aqui!"></textarea>
+                <button type="submit" class="btn">Enviar e Finalizar Encontro</button>
+            </form>
+            {% endif %}
+        </section>
+    </main>
+
+    <script>
+
+        async function verificarResposta(elementoClicado, idCaixaResolucao, isCorreta, idExercicio) {
+            const caixaResolucao = document.getElementById(idCaixaResolucao);
+            caixaResolucao.classList.remove('resposta-correta', 'resposta-incorreta');
+            if (isCorreta) {
+                caixaResolucao.classList.add('resposta-correta');
+                elementoClicado.classList.add('resposta-correta');
+            } else {
+                caixaResolucao.classList.add('resposta-incorreta');
+                elementoClicado.classList.add('resposta-incorreta');
+            }
+            caixaResolucao.classList.add('visible');
+            const alternativas = elementoClicado.parentElement.children;
+            for (let i = 0; i < alternativas.length; i++) {
+                alternativas[i].classList.add('desabilitado');
+            }
+            const textoAlternativa = elementoClicado.innerText;
+            const status = isCorreta ? "Correta" : "Incorreta";
+            const respostaCompleta = status + " - " + textoAlternativa;
+            try {
+                await postResposta('exercicio_fixacao_' + idExercicio, respostaCompleta);
+            } catch (erro) { }
+        }
+
+        function mostrarResolucao() {
+            document.getElementById('caixa-resolucao').classList.add('visible');
+        }
+
+        async function postResposta(tipo, texto) {
+            const formData = new FormData();
+            formData.append('numero_encontro', 1);
+            formData.append('tipo_pergunta', tipo);
+            formData.append('resposta', texto);
+            return fetch('/gravar_resposta/', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            });
+        }
+
+        async function avancarParaConteudo(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-prob').value;
+            const response = await postResposta('inicial', texto);
+            if (response.ok) {
+                document.getElementById('tela-problematizacao').classList.add('hidden');
+                document.getElementById('tela-conteudo').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function avancarParaConteudoSemSalvar() {
+            document.getElementById('tela-problematizacao').classList.add('hidden');
+            document.getElementById('tela-conteudo').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function finalizarEncontro(event) {
+            event.preventDefault();
+            const texto = document.getElementById('resposta-final').value;
+            const response = await postResposta('final', texto);
+            if (response.ok) {
+                alert("Respostas gravadas com sucesso no banco de dados.");
+                window.location.href = "{% url 'home' %}";
+            }
+        }
+
+        /* -------------------------------------------------------------
+           LÓGICA UNIFICADA DAS ANIMAÇÕES
+           ------------------------------------------------------------- */
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // --- VARIÁVEIS ANIMAÇÃO 1: ONDA EM ---
+            const canvasEM = document.getElementById('em-canvas');
+            const ctxEM = canvasEM ? canvasEM.getContext('2d') : null;
+            let freqEM = 0.9;
+            let tEM = 0;
+            const width = 800;
+            const height = 400;
+
+            if (canvasEM) {
+                canvasEM.width = width;
+                canvasEM.height = height;
+                const slider = document.getElementById('frequencia-slider');
+                const display = document.getElementById('freq-display');
+
+                if (slider && display) {
+                    slider.addEventListener('input', function () {
+                        freqEM = parseFloat(this.value);
+                        display.textContent = freqEM.toFixed(1) + ' Hz';
+                    });
+                }
+            }
+
+            // --- VARIÁVEIS ANIMAÇÃO 2: DIFRAÇÃO ---
+            const canvasDiff = document.getElementById('diffraction-canvas');
+            const ctxDiff = canvasDiff ? canvasDiff.getContext('2d') : null;
+            let tDiff = 0;
+            const waveParams = { speed: 1.5, length: 30, barrierX: 300 };
+
+            if (canvasDiff) {
+                canvasDiff.width = width;
+                canvasDiff.height = height;
+            }
+
+            // --- VARIÁVEIS ANIMAÇÃO 3: INTERFERÊNCIA ---
+            const canvasInt = document.getElementById('interference-canvas');
+            const ctxInt = canvasInt ? canvasInt.getContext('2d') : null;
+            let tInt = 0;
+
+            if (canvasInt) {
+                canvasInt.width = width;
+                canvasInt.height = height;
+            }
+
+            // --- FUNÇÕES DE DESENHO: ONDA EM ---
+            function drawVector(ctx, fromX, fromY, toX, toY, color) {
+                const headlen = 8;
+                const angle = Math.atan2(toY - fromY, toX - fromX);
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.moveTo(fromX, fromY);
+                ctx.lineTo(toX, toY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.fillStyle = color;
+                ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.fill();
+            }
+
+            function renderEM() {
+                if (!ctxEM) return;
+                ctxEM.clearRect(0, 0, width, height);
+
+                const amplitudeE = height * 0.35;
+                const amplitudeB = amplitudeE * 0.8;
+                const wavelength = width * 0.3;
+                const angleZ = Math.PI / 6;
+                const scaleZ = 0.5;
+
+                // Eixos
+                ctxEM.lineWidth = 1;
+                ctxEM.strokeStyle = '#cccccc';
+                ctxEM.beginPath(); ctxEM.moveTo(0, height / 2); ctxEM.lineTo(width, height / 2); ctxEM.stroke();
+                ctxEM.beginPath(); ctxEM.moveTo(width * 0.05, height / 2 - amplitudeE * 1.1); ctxEM.lineTo(width * 0.05, height / 2 + amplitudeE * 1.1); ctxEM.stroke();
+
+                // Seta Propagação
+                ctxEM.lineWidth = 2; ctxEM.strokeStyle = '#33aa33';
+                const arrowX = width * 0.95; const arrowY = height / 2;
+                ctxEM.beginPath(); ctxEM.moveTo(arrowX - 20, arrowY); ctxEM.lineTo(arrowX, arrowY);
+                ctxEM.lineTo(arrowX - 8, arrowY - 6); ctxEM.moveTo(arrowX, arrowY); ctxEM.lineTo(arrowX - 8, arrowY + 6); ctxEM.stroke();
+
+                const points = width;
+                const step = width / points;
+                const refX = width * 0.05;
+                const centerY = height / 2;
+
+                function calculateField(x, time, isE) {
+                    const k = 2 * Math.PI / wavelength;
+                    const omega = 2 * Math.PI * freqEM;
+                    const position = x - refX;
+                    if (position < 0) return 0;
+                    const phase = k * position - omega * time;
+                    const fieldFactor = Math.cos(phase);
+                    return isE ? amplitudeE * fieldFactor : amplitudeB * fieldFactor;
+                }
+
+                ctxEM.globalAlpha = 0.2;
+                ctxEM.lineWidth = 2;
+
+                // Curva E
+                ctxEM.strokeStyle = '#ff3333';
+                ctxEM.beginPath();
+                for (let i = 0; i <= points; i++) {
+                    const x = i * step;
+                    const E = calculateField(x, tEM, true);
+                    const y = centerY - E;
+                    if (i === 0) ctxEM.moveTo(x, y); else ctxEM.lineTo(x, y);
+                }
+                ctxEM.stroke();
+
+                // Curva B
+                ctxEM.strokeStyle = '#3333ff';
+                ctxEM.beginPath();
+                for (let i = 0; i <= points; i++) {
+                    const x = i * step;
+                    const B = calculateField(x, tEM, false);
+                    const offsetZ_X = B * scaleZ * Math.sin(angleZ);
+                    const offsetZ_Y = B * scaleZ * Math.cos(angleZ);
+                    if (i === 0) ctxEM.moveTo(x - offsetZ_X, centerY + offsetZ_Y); else ctxEM.lineTo(x - offsetZ_X, centerY + offsetZ_Y);
+                }
+                ctxEM.stroke();
+
+                ctxEM.globalAlpha = 1.0;
+                const vectorSpacing = Math.floor(wavelength / 8);
+
+                for (let i = 0; i < points; i += vectorSpacing) {
+                    const x = i * step;
+                    if (x < refX || x > width * 0.9) continue;
+                    ctxEM.fillStyle = '#000000';
+                    ctxEM.beginPath(); ctxEM.arc(x, centerY, 3.5, 0, Math.PI * 2); ctxEM.fill();
+
+                    const E = calculateField(x, tEM, true);
+                    const B = calculateField(x, tEM, false);
+
+                    if (Math.abs(E) > 3) drawVector(ctxEM, x, centerY, x, centerY - E, '#ff3333');
+                    if (Math.abs(B) > 3) {
+                        const offsetZ_X = B * scaleZ * Math.sin(angleZ);
+                        const offsetZ_Y = B * scaleZ * Math.cos(angleZ);
+                        drawVector(ctxEM, x, centerY, x - offsetZ_X, centerY + offsetZ_Y, '#3333ff');
+                    }
+                }
+                tEM += 1 / 60;
+            }
+
+            // --- FUNÇÕES DE DESENHO: DIFRAÇÃO ---
+            function renderDiffraction() {
+                if (!ctxDiff) return;
+                ctxDiff.clearRect(0, 0, width, height);
+
+                const slitY = height / 2;
+                const slitWidth = 60;
+
+                // Ondas Incidentes
+                ctxDiff.strokeStyle = 'rgba(30, 144, 255, 0.4)';
+                ctxDiff.lineWidth = 4;
+                for (let x = (tDiff * waveParams.speed) % waveParams.length; x < waveParams.barrierX; x += waveParams.length) {
+                    ctxDiff.beginPath();
+                    ctxDiff.moveTo(x, 0);
+                    ctxDiff.lineTo(x, height);
+                    ctxDiff.stroke();
+                }
+
+                // Ondas Difratadas (Arcos)
+                for (let r = (tDiff * waveParams.speed) % waveParams.length; r < width; r += waveParams.length) {
+                    if (r > 0) {
+                        ctxDiff.beginPath();
+                        ctxDiff.arc(waveParams.barrierX, slitY, r, -Math.PI / 2.5, Math.PI / 2.5);
+                        const opacity = Math.max(0, 0.8 - (r / (width * 0.8)));
+                        ctxDiff.strokeStyle = `rgba(30, 144, 255, ${opacity})`;
+                        ctxDiff.stroke();
+                    }
+                }
+
+                // Barreira
+                ctxDiff.fillStyle = '#333';
+                ctxDiff.fillRect(waveParams.barrierX - 8, 0, 16, slitY - slitWidth / 2);
+                ctxDiff.fillRect(waveParams.barrierX - 8, slitY + slitWidth / 2, 16, height - (slitY + slitWidth / 2));
+
+                tDiff++;
+            }
+
+            // --- FUNÇÕES DE DESENHO: INTERFERÊNCIA ---
+            function renderInterference() {
+                if (!ctxInt) return;
+                ctxInt.clearRect(0, 0, width, height);
+
+                const slit1Y = 140;
+                const slit2Y = 260;
+                const slitWidth = 20;
+
+                // Ondas Incidentes
+                ctxInt.strokeStyle = 'rgba(220, 20, 60, 0.3)';
+                ctxInt.lineWidth = 4;
+                for (let x = (tInt * waveParams.speed) % waveParams.length; x < waveParams.barrierX; x += waveParams.length) {
+                    ctxInt.beginPath();
+                    ctxInt.moveTo(x, 0);
+                    ctxInt.lineTo(x, height);
+                    ctxInt.stroke();
+                }
+
+                // Ondas Difratadas da Fenda 1
+                for (let r = (tInt * waveParams.speed) % waveParams.length; r < width; r += waveParams.length) {
+                    if (r > 0) {
+                        ctxInt.beginPath();
+                        ctxInt.arc(waveParams.barrierX, slit1Y, r, -Math.PI / 2, Math.PI / 2);
+                        ctxInt.strokeStyle = `rgba(220, 20, 60, ${Math.max(0, 0.7 - (r / width))})`;
+                        ctxInt.stroke();
+                    }
+                }
+
+                // Ondas Difratadas da Fenda 2
+                for (let r = (tInt * waveParams.speed) % waveParams.length; r < width; r += waveParams.length) {
+                    if (r > 0) {
+                        ctxInt.beginPath();
+                        ctxInt.arc(waveParams.barrierX, slit2Y, r, -Math.PI / 2, Math.PI / 2);
+                        ctxInt.strokeStyle = `rgba(220, 20, 60, ${Math.max(0, 0.7 - (r / width))})`;
+                        ctxInt.stroke();
+                    }
+                }
+
+                // Barreira
+                ctxInt.fillStyle = '#333';
+                ctxInt.fillRect(waveParams.barrierX - 8, 0, 16, slit1Y - slitWidth / 2);
+                ctxInt.fillRect(waveParams.barrierX - 8, slit1Y + slitWidth / 2, 16, slit2Y - slit1Y - slitWidth);
+                ctxInt.fillRect(waveParams.barrierX - 8, slit2Y + slitWidth / 2, 16, height - (slit2Y + slitWidth / 2));
+
+                // --- NOVO: Anteparo de Projeção com Padrão de Interferência ---
+                const screenX = width - 50;
+                const screenWidth = 30;
+
+                // Calcula a intensidade em cada ponto Y do anteparo
+                for (let y = 0; y < height; y++) {
+                    const d1 = Math.sqrt(Math.pow(screenX - waveParams.barrierX, 2) + Math.pow(y - slit1Y, 2));
+                    const d2 = Math.sqrt(Math.pow(screenX - waveParams.barrierX, 2) + Math.pow(y - slit2Y, 2));
+
+                    const deltaD = Math.abs(d1 - d2);
+
+                    // Intensidade da interferência baseada na diferença de caminho
+                    const intensity = Math.pow(Math.cos(Math.PI * deltaD / waveParams.length), 2);
+
+                    // Transforma a intensidade numa escala de cores, de preto (destrutivo) a vermelho intenso (construtivo)
+                    const redColor = Math.floor(255 * intensity);
+                    const brightBoost = Math.floor(70 * intensity); // Adiciona um leve brilho extra para o tom construtivo
+
+                    ctxInt.fillStyle = `rgb(${redColor}, ${brightBoost}, ${brightBoost})`;
+                    ctxInt.fillRect(screenX, y, screenWidth, 1);
+                }
+
+                // Borda do anteparo
+                ctxInt.strokeStyle = '#cccccc';
+                ctxInt.lineWidth = 2;
+                ctxInt.strokeRect(screenX, 0, screenWidth, height);
+
+                tInt++;
+            }
+
+            // Loop Mestre de Animação
+            function animateAll() {
+                renderEM();
+                renderDiffraction();
+                renderInterference();
+                requestAnimationFrame(animateAll);
+            }
+
+            // Inicia o Loop
+            animateAll();
+        });
+    </script>
+</body>
+
+</html>
